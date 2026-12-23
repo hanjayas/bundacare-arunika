@@ -28,9 +28,11 @@ Berbeda dengan aplikasi pelacak siklus populer yang berbasis akun dan cloud, Bun
 
 ## Cuplikan layar
 
-| Beranda Kehamilan | Gerakan Bayi | Kontraksi | Mode Haid |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/01-beranda-kehamilan.png" width="200"> | <img src="docs/screenshots/02-gerakan-bayi.png" width="200"> | <img src="docs/screenshots/03-kontraksi.png" width="200"> | <img src="docs/screenshots/04-mode-haid.png" width="200"> |
+| Beranda Kehamilan | Gerakan Bayi |
+| :---: | :---: |
+| <img src="docs/screenshots/01-beranda-kehamilan.png" width="320"> | <img src="docs/screenshots/02-gerakan-bayi.png" width="320"> |
+| Kontraksi | Mode Haid |
+| <img src="docs/screenshots/03-kontraksi.png" width="320"> | <img src="docs/screenshots/04-mode-haid.png" width="320"> |
 
 > Cuplikan diambil langsung dari aplikasi dengan data contoh.
 
