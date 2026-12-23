@@ -1,0 +1,24 @@
+
+            <!-- Jurnal Kesehatan Kehamilan: BB & Tensi -->
+            <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;">
+                <div>
+                  <span class="badge sage">Jurnal Kesehatan</span>
+                  <h3 style="font-size: 1.15rem; margin-top: 5px;">Berat Badan &amp; Tensi</h3>
+                  <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">Catat tiap kontrol, pantau trennya, dan bawa ringkasannya ke dokter/bidan.</p>
+                </div>
+                <button onclick="shareDoctorReport()" class="btn-sage" style="min-height: 40px; padding: 8px 14px; font-size: 0.78rem;">Bagikan Laporan ke Dokter</button>
+              </div>
+              <div class="grid-4-compact" style="gap: 8px;">
+                <input type="date" id="health-date-in" class="form-input" aria-label="Tanggal kontrol" />
+                <input type="number" id="health-weight-in" class="form-input" placeholder="BB (kg)" step="0.1" min="25" max="250" />
+                <input type="number" id="health-sys-in" class="form-input" placeholder="Tensi atas" min="50" max="260" />
+                <input type="number" id="health-dia-in" class="form-input" placeholder="Tensi bawah" min="30" max="180" />
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="health-note-in" class="form-input" placeholder="Catatan kontrol / keluhan (opsional)..." />
+                <button onclick="addHealthLog()" class="btn-primary" style="flex-shrink: 0;">+ Catat</button>
+              </div>
+              <div id="health-chart" style="min-height: 8px;"></div>
+              <div id="health-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>

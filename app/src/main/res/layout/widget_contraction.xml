@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_contraction_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:padding="4dp">
+    <LinearLayout android:id="@+id/widget_contraction_action"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/bg_widget_circle_sage"
+        android:orientation="vertical" android:gravity="center"
+        android:padding="18dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="◷ KONTRAKSI" android:textColor="#F2FFFFFF" android:textSize="10sp"
+            android:textStyle="bold" android:letterSpacing="0.1" />
+        <Chronometer android:id="@+id/widget_contraction_timer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#FFFFFF" android:textSize="36sp" android:textStyle="bold"
+            android:fontFamily="serif" android:format="00:00" />
+        <TextView android:id="@+id/widget_contraction_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Siap mencatat kontraksi" android:textColor="#E6FFFFFF" android:textSize="10sp"
+            android:gravity="center" android:maxLines="2" />
+        <TextView android:id="@+id/widget_contraction_button" android:layout_width="wrap_content" android:layout_height="34dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_widget_button" android:gravity="center"
+            android:paddingLeft="18dp" android:paddingRight="18dp"
+            android:text="Mulai" android:textColor="#3F7260" android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

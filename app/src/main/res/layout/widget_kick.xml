@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_kick_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent"
+    android:padding="4dp">
+    <LinearLayout android:id="@+id/widget_kick_action"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/bg_widget_circle_rose"
+        android:orientation="vertical" android:gravity="center"
+        android:padding="18dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="♥ GERAKAN BAYI" android:textColor="#F2FFFFFF" android:textSize="10sp"
+            android:textStyle="bold" android:letterSpacing="0.1" />
+        <TextView android:id="@+id/widget_kick_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="0 / 10" android:textColor="#FFFFFF" android:textSize="38sp"
+            android:textStyle="bold" android:fontFamily="serif" />
+        <TextView android:id="@+id/widget_kick_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Ketuk tiap si kecil bergerak" android:textColor="#E6FFFFFF" android:textSize="10sp"
+            android:gravity="center" android:maxLines="2" />
+        <TextView android:id="@+id/widget_kick_button" android:layout_width="wrap_content" android:layout_height="34dp"
+            android:layout_marginTop="8dp" android:background="@drawable/bg_widget_button" android:gravity="center"
+            android:paddingLeft="18dp" android:paddingRight="18dp"
+            android:text="+1 Gerakan" android:textColor="#C24E66" android:textSize="14sp" android:textStyle="bold" />
+    </LinearLayout>
+</FrameLayout>

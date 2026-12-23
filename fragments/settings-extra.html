@@ -1,0 +1,52 @@
+
+          <!-- PENGINGAT, TEMA, KEAMANAN & LAPORAN -->
+          <div class="tablet-split" style="margin-top: 14px;">
+            <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <h3 style="font-size: 1.18rem;">Pengingat &amp; Notifikasi</h3>
+                <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">Notifikasi asli Android, tetap jalan walau aplikasi tertutup. Jadwal kontrol/USG di Agenda otomatis diingatkan di hari-H.</p>
+              </div>
+              <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.84rem; font-weight: 700;">
+                <span>Vitamin harian</span>
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <input type="time" id="rem-vitamin-time" class="form-input" style="width: 118px; min-height: 40px;" value="08:00" onchange="saveReminderSettings()" />
+                  <input type="checkbox" id="rem-vitamin-on" onchange="saveReminderSettings()" style="width: 20px; height: 20px; accent-color: var(--rose-primary);" />
+                </span>
+              </label>
+              <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.84rem; font-weight: 700;">
+                <span>Hitung gerakan bayi (Trimester 3)</span>
+                <span style="display: flex; align-items: center; gap: 8px;">
+                  <input type="time" id="rem-kick-time" class="form-input" style="width: 118px; min-height: 40px;" value="19:00" onchange="saveReminderSettings()" />
+                  <input type="checkbox" id="rem-kick-on" onchange="saveReminderSettings()" style="width: 20px; height: 20px; accent-color: var(--sage-primary);" />
+                </span>
+              </label>
+              <label style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.84rem; font-weight: 700;">
+                <span>Ingatkan jadwal kontrol / USG</span>
+                <input type="checkbox" id="rem-agenda-on" onchange="saveReminderSettings()" style="width: 20px; height: 20px; accent-color: var(--rose-primary);" />
+              </label>
+              <button onclick="shareDoctorReport()" class="btn-sage">Bagikan Laporan ke Dokter / Bidan</button>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <h3 style="font-size: 1.18rem;">Tema &amp; Keamanan</h3>
+                <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">Tema bisa mengikuti sistem HP. PIN mengunci aplikasi tiap dibuka — jangan sampai lupa ya, Bunda.</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Tema Tampilan</label>
+                <select id="theme-select" class="form-input" onchange="setThemeChoice(this.value)">
+                  <option value="light">Terang</option>
+                  <option value="dark">Gelap</option>
+                  <option value="system">Ikuti Sistem HP</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" id="pin-label">PIN Kunci Aplikasi (4–6 angka)</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="password" id="pin-in" class="form-input" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off" />
+                  <button onclick="savePin()" class="btn-primary" style="flex-shrink: 0;">Pasang PIN</button>
+                </div>
+              </div>
+              <button id="pin-remove-btn" onclick="removePin()" class="btn-secondary" style="color: var(--danger-primary); border-color: var(--danger-primary);">Hapus PIN</button>
+            </div>
+          </div>

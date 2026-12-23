@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="id.my.arunikagroup.bundacare"
+    android:versionCode="18"
+    android:versionName="1.9.7">
+
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    <!-- Izin hanya untuk pengingat & getar halus. Data tetap lokal, UI+font offline.
+         Tautan Saweria dibuka di browser bawaan HP. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application
+        android:label="BundaCare Arunika"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/AppTheme"
+        android:hardwareAccelerated="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".ReminderReceiver" android:exported="false" />
+        <receiver android:name=".KickWidgetProvider" android:exported="false"
+            android:label="BundaCare Arunika — Gerakan Bayi 2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="id.my.arunikagroup.bundacare.ACTION_KICK_TAP" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_kick_info" />
+        </receiver>
+        <receiver android:name=".ContractionWidgetProvider" android:exported="false"
+            android:label="BundaCare Arunika — Kontraksi 2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="id.my.arunikagroup.bundacare.ACTION_CONTRACTION_TOGGLE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_contraction_info" />
+        </receiver>
+        <receiver android:name=".KickWidgetWideProvider" android:exported="false"
+            android:label="BundaCare Arunika — Gerakan Bayi Lebar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="id.my.arunikagroup.bundacare.ACTION_KICK_TAP" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_kick_wide_info" />
+        </receiver>
+        <receiver android:name=".ContractionWidgetWideProvider" android:exported="false"
+            android:label="BundaCare Arunika — Kontraksi Lebar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="id.my.arunikagroup.bundacare.ACTION_CONTRACTION_TOGGLE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_contraction_wide_info" />
+        </receiver>
+        <receiver android:name=".BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

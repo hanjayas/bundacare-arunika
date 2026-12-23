@@ -1,0 +1,15 @@
+# Rahasia dan penandatanganan: JANGAN pernah masuk repositori
+*.keystore
+*.jks
+KEYSTORE.txt
+*.idsig
+
+# Hasil build
+build/
+*.apk
+*.aab
+
+# Sistem dan editor
+.DS_Store
+.idea/
+*.iml

@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#E5738A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>BundaCare — Native Siklus Haid &amp; Pendamping Kehamilan</title>
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & OFFLINE-FIRST NATIVE APP CSS (NO EXTERNAL CDNs)
+       ===================================================================== */
+    :root {
+      --bg-page: #FFFDFB;
+      --bg-surface: #FFFFFF;
+      --bg-soft: #FFF4F6;
+      --bg-soft-alt: #EEF6F2;
+      --bg-pill: #FCE8EC;
+      --text-main: #2B2427;
+      --text-muted: #76686E;
+      --text-subtle: #9E8F95;
+      --border-color: #F3DCE1;
+      --border-strong: #E9C4CD;
+
+      --rose-primary: #E5738A;
+      --rose-dark: #C8556D;
+      --rose-light: #FFD4DE;
+      --sage-primary: #5D987E;
+      --sage-dark: #437660;
+      --sage-light: #D9EDE3;
+      --amber-primary: #D98A2B;
+      --amber-light: #FDF1DF;
+      --danger-primary: #D94356;
+      --danger-light: #FDE8EB;
+
+      --shadow-card: 0 4px 18px -4px rgba(43, 36, 39, 0.06);
+      --shadow-soft: 0 10px 24px -6px rgba(229, 115, 138, 0.25);
+      --shadow-sage: 0 10px 24px -6px rgba(93, 152, 126, 0.25);
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+
+      --header-h: 64px;
+      --bottom-nav-h: 68px;
+      --rail-w: 256px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", Times, serif;
+    }
+
+    html.dark {
+      --bg-page: #131012;
+      --bg-surface: #1E191C;
+      --bg-soft: #292125;
+      --bg-soft-alt: #1D2A24;
+      --bg-pill: #34272C;
+      --text-main: #FAF3F5;
+      --text-muted: #C5B4BA;
+      --text-subtle: #8F7D84;
+      --border-color: #352A2F;
+      --border-strong: #4A3A41;
+
+      --rose-primary: #F08298;
+      --rose-dark: #D9657D;
+      --rose-light: #472830;
+      --sage-primary: #6FB093;
+      --sage-dark: #549176;
+      --sage-light: #20372D;
+      --amber-primary: #F0A64B;
+      --amber-light: #3A2B18;
+      --danger-primary: #F26476;
+      --danger-light: #3E1D23;
+
+      --shadow-card: 0 6px 22px -4px rgba(0, 0, 0, 0.4);
+      --shadow-soft: 0 10px 24px -6px rgba(240, 130, 152, 0.2);
+      --shadow-sage: 0 10px 24px -6px rgba(111, 176, 147, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden; /* Prevent browser double scrollbars - true native app shell */
+      overscroll-behavior: none;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.48;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: var(--font-serif);
+      margin: 0;
+    }
+
+    p { margin: 0; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: inherit;
+      color: inherit;
+      touch-action: manipulation;
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom subtle scrollbars for internal scroll containers */
+    .native-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .native-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+    }
+    .native-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* =====================================================================
+       2. NATIVE MOBILE (<768px) & TABLET (>=768px) VIEWPORT APP SHELL
+       ===================================================================== */
+    .native-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    /* Tablet / Desktop Left Navigation Rail */
+    .tablet-rail {
+      display: none;
+    }
+
+    .viewport-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed Native Top App Bar */
+    .native-app-bar {
+      height: calc(var(--header-h) + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      padding-left: 16px;
+      padding-right: 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .app-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F497AC 0%, #DF647E 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .app-bar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-bar-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Mode Segmented Control */
+    .mode-segment {
+      display: inline-flex;
+      background: var(--bg-pill);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-seg-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-height: 32px;
+    }
+
+    .mode-seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--rose-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .mode-seg-btn.active.period-theme {
+      color: var(--sage-primary);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    /* Single Internal Scrollable View Area */
+    .native-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .view-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Fixed Mobile Bottom Tab Bar */
+    .mobile-tab-bar {
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: 6px;
+      padding-right: 6px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .tab-bar-btn {
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      position: relative;
+    }
+
+    .tab-bar-btn.active {
+      color: var(--rose-primary);
+      background: var(--bg-soft);
+      font-weight: 800;
+    }
+
+    .tab-bar-btn.active.period-active {
+      color: var(--sage-primary);
+      background: var(--bg-soft-alt);
+    }
+
+    .live-indicator {
+      position: absolute;
+      top: 7px;
+      right: 26%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--rose-primary);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    .live-indicator.sage {
+      background: var(--sage-primary);
+    }
+
+    /* =====================================================================
+       3. TABLET & DESKTOP ADAPTIVE SPLIT LAYOUT (>= 768px)
+       ===================================================================== */
+    @media (min-width: 768px) {
+      .tablet-rail {
+        display: flex;
+        flex-direction: column;
+        width: var(--rail-w);
+        height: 100dvh;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
+        padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+        flex-shrink: 0;
+        z-index: 30;
+      }
+
+      .mobile-tab-bar,
+      .mobile-only {
+        display: none !important;
+      }
+
+      .native-app-bar {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .native-scroll-body {
+        padding: 20px 24px 32px;
+      }
+
+      .view-container {
+        gap: 18px;
+      }
+
+      /* Tablet Master-Detail Split Grid */
+      .tablet-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .tablet-split-5-7 {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: 18px;
+        align-items: start;
+      }
+    }
+
+    .rail-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 20px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .rail-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: left;
+      width: 100%;
+      min-height: 48px;
+    }
+
+    .rail-nav-btn:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .rail-nav-btn.active {
+      background: var(--rose-light);
+      color: var(--rose-dark);
+      font-weight: 800;
+    }
+
+    html.dark .rail-nav-btn.active {
+      color: var(--rose-primary);
+    }
+
+    .rail-nav-btn.active.period-active {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    html.dark .rail-nav-btn.active.period-active {
+      color: var(--sage-primary);
+    }
+
+    .rail-badge {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      background: var(--rose-primary);
+      color: #FFFFFF;
+    }
+
+    .rail-badge.sage {
+      background: var(--sage-primary);
+    }
+
+    /* =====================================================================
+       4. CARDS, WIDGETS, CONTROLS & VISUAL ELEMENTS
+       ===================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-soft {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .card-soft.sage {
+      background: var(--bg-soft-alt);
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-2-equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .grid-3-compact {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .grid-4-compact {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-4-compact {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* Hero Action Banners */
+    .hero-card {
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+    }
+
+    .hero-card.rose {
+      background: linear-gradient(135deg, #EB7D93 0%, #CE566F 100%);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-card.sage {
+      background: linear-gradient(135deg, #68A58A 0%, #487F67 100%);
+      box-shadow: var(--shadow-sage);
+    }
+
+    .hero-card.amber {
+      background: linear-gradient(135deg, #E39B42 0%, #C6781E 100%);
+      box-shadow: 0 10px 24px -6px rgba(217, 138, 43, 0.28);
+    }
+
+    .hero-card.tm3-glow {
+      outline: 3px solid #F7C96B;
+      outline-offset: 2px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 0.7rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .btn-hero-white {
+      flex: 1;
+      background: #FFFFFF;
+      color: #C8556D;
+      font-weight: 800;
+      font-size: 0.85rem;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-hero-white.sage {
+      color: #437660;
+    }
+
+    .btn-hero-glass {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Native Buttons & Inputs (>= 44px touch targets) */
+    .btn-primary {
+      background: var(--rose-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-sage {
+      background: var(--sage-primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.86rem;
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sage);
+    }
+
+    .btn-secondary {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      font-size: 0.82rem;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--rose-primary);
+    }
+
+    /* Progress & Slider */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #F39EB0 0%, #E5738A 60%, #5D987E 100%);
+      transition: width 0.35s ease;
+    }
+
+    input[type="range"].baby-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rose-light) 0%, var(--rose-primary) 55%, var(--sage-primary) 100%);
+      outline: none;
+      margin: 12px 0;
+    }
+
+    input[type="range"].baby-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--rose-primary);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+    }
+
+    /* 3D Baby Stage */
+    .baby-stage {
+      background: radial-gradient(circle at 50% 35%, var(--rose-light) 0%, var(--bg-soft) 74%);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .float-anim {
+      animation: floatBaby 4s ease-in-out infinite;
+    }
+
+    @keyframes floatBaby {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* Circular Action Tap Buttons */
+    .big-circle-btn {
+      width: 172px;
+      height: 172px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #F08298 0%, #C8556D 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 14px 32px rgba(229, 115, 138, 0.36);
+      margin: 8px auto;
+    }
+
+    .big-circle-btn.active-timer {
+      background: linear-gradient(145deg, #E04B5E 0%, #B32E40 100%);
+      animation: heartbeatBtn 1.5s infinite;
+    }
+
+    .big-circle-btn.sage-theme {
+      background: linear-gradient(145deg, #6FB093 0%, #437660 100%);
+      box-shadow: 0 14px 32px rgba(93, 152, 126, 0.34);
+    }
+
+    @keyframes heartbeatBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .cal-day-header {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      padding-bottom: 4px;
+    }
+
+    .cal-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 40px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-soft);
+      border: 1px solid transparent;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .cal-cell.period-day {
+      background: var(--rose-light);
+      color: var(--rose-dark);
+      font-weight: 800;
+    }
+
+    html.dark .cal-cell.period-day {
+      color: #FFD4DE;
+    }
+
+    .cal-cell.fertile-day {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    html.dark .cal-cell.fertile-day {
+      color: #B8E6D0;
+    }
+
+    .cal-cell.ovulation-day {
+      border: 2px solid var(--sage-primary);
+      font-weight: 800;
+    }
+
+    .cal-cell.selected-day {
+      border: 2px solid var(--rose-primary);
+      box-shadow: 0 0 0 2px var(--rose-light);
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber-primary);
+      margin-top: 2px;
+    }
+
+    /* Chips, Badges & Lists */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .chip.selected {
+      background: var(--rose-primary);
+      border-color: var(--rose-primary);
+      color: #FFFFFF;
+    }
+
+    .chip.selected.sage {
+      background: var(--sage-primary);
+      border-color: var(--sage-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--rose-light);
+      color: var(--rose-dark);
+    }
+
+    html.dark .badge {
+      color: var(--rose-primary);
+    }
+
+    .badge.sage {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+    }
+
+    html.dark .badge.sage {
+      color: var(--sage-primary);
+    }
+
+    .badge.amber {
+      background: var(--amber-light);
+      color: var(--amber-primary);
+    }
+
+    .alert-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border: 1px solid var(--border-color);
+      background: var(--bg-soft);
+    }
+
+    .alert-box.danger {
+      background: var(--danger-light);
+      border-color: var(--danger-primary);
+      color: var(--danger-primary);
+    }
+
+    .alert-box.sage {
+      background: var(--bg-soft-alt);
+      border-color: var(--sage-primary);
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Native Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(19, 16, 18, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 26px;
+      padding: 22px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 84dvh;
+      overflow-y: auto;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+    }
+
+    .toast-stack {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-pill {
+      background: var(--text-main);
+      color: var(--bg-page);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NATIVE TOAST STACK -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- CUSTOM CONFIRM / ALERT DIALOG MODAL (NO BROWSER alert/confirm) -->
+  <div id="dialog-modal" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width: 390px;">
+      <h3 id="dialog-title" style="font-size: 1.18rem; margin-bottom: 8px;">Konfirmasi</h3>
+      <p id="dialog-message" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Pesan konfirmasi</p>
+      <div style="display: flex; gap: 10px;">
+        <button id="dialog-cancel-btn" class="btn-secondary" style="flex: 1;">Batal</button>
+        <button id="dialog-ok-btn" class="btn-primary" style="flex: 1;">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLINICAL RESEARCH MODAL (TRIMESTER 3 FETAL MOVEMENT) -->
+  <div id="research-modal" class="modal-backdrop">
+    <div class="modal-sheet native-scroll">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px;">
+        <div>
+          <span class="badge sage">Referensi Obstetri Berbasis Bukti</span>
+          <h3 style="font-size: 1.25rem; margin-top: 6px;">Dasar Penelitian Gerakan Janin (Trimester 3)</h3>
+        </div>
+        <button onclick="closeResearchModal()" class="icon-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.83rem; color: var(--text-muted);">
+        <div class="card-soft">
+          <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">1. Metode Cardiff "Count-to-Ten" (Pearson &amp; Weaver / ACOG)</strong>
+          American College of Obstetricians and Gynecologists (ACOG) merekomendasikan pencatatan waktu untuk merasakan <strong>10 gerakan janin terpisah</strong> (tendangan, gulungan, dorongan, atau kibasan) mulai usia <strong>28 minggu</strong> (atau 26 minggu pada kehamilan risiko tinggi). Umumnya tercapai dalam <strong>15–45 menit</strong>, dengan batas normal maksimal <strong>2 jam</strong>.
+        </div>
+
+        <div class="alert-box sage">
+          <strong style="color: var(--text-main); display: block; margin-bottom: 4px;">2. Fakta Minggu 30-an (RCOG Green-top Guideline No. 57)</strong>
+          <ul style="padding-left: 18px; margin: 4px 0 0;">
+            <li style="margin-bottom: 5px;"><strong>Siklus Tidur Janin:</strong> Janin memiliki fase tidur tenang 20–40 menit (jarang melebihi 90 menit) saat gerakan berhenti sementara.</li>
+            <li style="margin-bottom: 5px;"><strong>Gerakan TIDAK Berkurang Jelang Lahir:</strong> Di minggu 32–40, ruang rahim makin sempit sehingga tendangan berubah menjadi dorongan/gulungan, namun frekuensinya tetap konsisten hingga persalinan.</li>
+            <li><strong>Posisi Terbaik:</strong> Berbaring santai <strong>miring ke kiri</strong> mengoptimalkan aliran darah plasenta dan membantu Bunda fokus merasakan gerakan.</li>
+          </ul>
+        </div>
+
+        <div class="alert-box danger">
+          <strong style="display: block; margin-bottom: 4px;">3. Tanda Bahaya (Red Flags) — Segera Periksa ke Dokter/Bidan</strong>
+          Segera hubungi fasilitas kesehatan jika: (a) belum tercapai 10 gerakan setelah fokus berbaring <strong>2 jam penuh</strong>, (b) terjadi penurunan drastis dari pola harian bayi Bunda biasanya, atau (c) tidak terasa gerakan sama sekali sepanjang hari.
+        </div>
+      </div>
+
+      <div style="margin-top: 16px; text-align: right;">
+        <button onclick="closeResearchModal()" class="btn-primary" style="width: 100%;">Mengerti, Tutup Panduan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       NATIVE APP SHELL (100dvh, NO DOUBLE SCROLL)
+       ===================================================================== -->
+  <div class="native-shell">
+
+    <!-- TABLET / DESKTOP ADAPTIVE NAVIGATION RAIL -->
+    <aside class="tablet-rail">
+      <div class="app-bar-left">
+        <div class="logo-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-family: var(--font-serif); font-weight: 700; font-size: 1.12rem;">BundaCare</div>
+          <div id="rail-mode-subtitle" style="font-size: 0.72rem; color: var(--text-muted);">Pendamping Kehamilan</div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher on Tablet Rail -->
+      <div class="card-soft" style="margin-top: 16px; padding: 10px;">
+        <div style="font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px;">Pilih Mode Aplikasi</div>
+        <div class="mode-segment" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;">
+          <button onclick="setAppMode('pregnancy')" id="rail-mode-preg" class="mode-seg-btn">Kehamilan</button>
+          <button onclick="setAppMode('period')" id="rail-mode-period" class="mode-seg-btn">Siklus Haid</button>
+        </div>
+      </div>
+
+      <!-- Mode-Specific Navigation List (Rendered Dynamically!) -->
+      <nav id="tablet-rail-nav" class="rail-nav-list native-scroll"></nav>
+
+      <button onclick="toggleTheme()" class="btn-secondary" style="width: 100%; justify-content: space-between; margin-top: 10px;">
+        <span>Tema Tampilan</span>
+        <span id="rail-theme-badge" class="badge">Terang</span>
+      </button>
+    </aside>
+
+    <!-- VIEWPORT COLUMN (FIXED TOP BAR + SINGLE INTERNAL SCROLL + FIXED BOTTOM BAR) -->
+    <div class="viewport-column">
+
+      <!-- FIXED TOP APP BAR -->
+      <header class="native-app-bar">
+        <div class="app-bar-left">
+          <div class="logo-badge mobile-only">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </div>
+          <div style="min-width: 0;">
+            <h1 id="header-greeting" class="app-bar-title">Halo, Bunda</h1>
+            <p id="header-subline" class="app-bar-sub">Memuat...</p>
+          </div>
+        </div>
+
+        <div class="app-bar-actions">
+          <!-- Mobile Mode Switcher -->
+          <div class="mode-segment mobile-only">
+            <button onclick="setAppMode('pregnancy')" id="top-mode-preg" class="mode-seg-btn">Hamil</button>
+            <button onclick="setAppMode('period')" id="top-mode-period" class="mode-seg-btn">Haid</button>
+          </div>
+          <button onclick="toggleTheme()" class="icon-btn" aria-label="Ganti Tema">
+            <svg id="icon-moon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            <svg id="icon-sun" class="hidden" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- SINGLE INTERNAL SCROLLABLE CONTAINER -->
+      <main id="native-scroll-body" class="native-scroll-body native-scroll">
+
+        <!-- =================================================================
+             MODE A: KEHAMILAN (PREGNANCY MODE VIEWS)
+             ================================================================= -->
+        <div id="mode-pregnancy-root" class="view-container">
+
+          <!-- VIEW P1: BERANDA KEHAMILAN -->
+          <section id="view-preg-home" class="app-view" style="display: flex; flex-direction: column; gap: 14px;">
+
+            <!-- Setup HPHT Prompt (Hanya tampil jika HPHT kosong) -->
+            <div id="preg-setup-banner" class="alert-box sage" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <div>
+                <strong style="display: block; font-size: 0.88rem;">Mulai Hitung Usia Kehamilan Bunda</strong>
+                <span style="font-size: 0.76rem; color: var(--text-muted);">Masukkan Hari Pertama Haid Terakhir (HPHT) untuk menghitung usia minggu &amp; HPL.</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <input type="date" id="preg-quick-hpht" class="form-input" style="width: auto;" />
+                <button onclick="saveQuickDate('preg-quick-hpht')" class="btn-sage">Simpan HPHT</button>
+              </div>
+            </div>
+
+            <!-- Quick Action Hero Cards (KHUSUS KEHAMILAN: Kontraksi & Gerakan Bayi) -->
+            <div class="grid-2-equal">
+              <!-- Kontraksi -->
+              <div class="hero-card rose">
+                <div>
+                  <div class="hero-tag">
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #fff;"></span>
+                    <span id="home-contraction-tag">Persalinan &amp; Aturan 5-1-1</span>
+                  </div>
+                  <h2 style="font-size: 1.2rem; margin-top: 8px;">Pencatat Kontraksi</h2>
+                  <p style="font-size: 0.76rem; opacity: 0.92; margin-top: 3px;">
+                    Stopwatch real-time durasi &amp; jarak antar kontraksi rahim.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button onclick="quickContractionAction()" class="btn-hero-white">
+                    <span id="home-contraction-btn-txt">Mulai Kontraksi</span>
+                  </button>
+                  <button onclick="navigateView('preg-contraction')" class="btn-hero-glass" aria-label="Buka Kontraksi">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Gerakan Bayi (Count-to-Ten) -->
+              <div id="home-kick-hero" class="hero-card sage">
+                <div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;">
+                    <div class="hero-tag"><span>Cardiff Count-to-Ten</span></div>
+                    <span id="home-tm3-pill" class="hidden" style="background: #F7C96B; color: #2B2427; font-size: 0.68rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;">Fokus Trimester 3!</span>
+                  </div>
+                  <h2 style="font-size: 1.2rem; margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+                    <span>Gerakan Bayi</span>
+                    <span id="home-kick-badge" class="tabular-nums" style="background: rgba(255,255,255,0.24); padding: 2px 9px; border-radius: 999px; font-size: 0.82rem;">0 / 10</span>
+                  </h2>
+                  <p style="font-size: 0.76rem; opacity: 0.92; margin-top: 3px;">
+                    Ketuk tiap gerakan janin. Target normal 10 gerakan dalam &lt; 2 jam.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button onclick="recordKick(true)" class="btn-hero-white sage">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                    <span id="home-kick-btn-txt">+1 Gerakan Bayi</span>
+                  </button>
+                  <button onclick="navigateView('preg-kicks')" class="btn-hero-glass" aria-label="Statistik Gerakan">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tablet Split: Gestational Summary + 3D-Style Baby Visualizer -->
+            <div class="tablet-split-5-7">
+              <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+                <div>
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="preg-trimester-pill" class="badge">Trimester 1</span>
+                    <span id="preg-hpht-text" style="font-size: 0.74rem; color: var(--text-muted);">HPHT belum diatur</span>
+                  </div>
+
+                  <div style="margin-top: 12px;">
+                    <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">Usia Kehamilan Saat Ini</div>
+                    <div id="preg-age-display" class="font-serif tabular-nums" style="font-size: 2rem; font-weight: 700; color: var(--rose-primary); line-height: 1.15; margin-top: 4px;">
+                      Belum Diatur
+                    </div>
+                  </div>
+
+                  <div style="margin-top: 14px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; margin-bottom: 5px;">
+                      <span>Perjalanan 40 Minggu</span>
+                      <span id="preg-pct-text" class="tabular-nums">0%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="preg-progress-bar" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2-equal" style="gap: 8px;">
+                  <div class="card-soft" style="padding: 11px;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted);">Perkiraan Lahir (HPL)</div>
+                    <div id="preg-edd-text" style="font-weight: 800; font-size: 0.86rem; margin-top: 2px;">—</div>
+                  </div>
+                  <div class="card-soft" style="padding: 11px;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted);">Hitung Mundur</div>
+                    <div id="preg-countdown-text" class="tabular-nums" style="font-weight: 800; font-size: 0.86rem; color: var(--sage-primary); margin-top: 2px;">—</div>
+                  </div>
+                </div>
+
+                <!-- Quick Pregnancy Agenda Preview -->
+                <div class="card-soft sage" style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                  <div>
+                    <div style="font-size: 0.72rem; font-weight: 800; color: var(--sage-primary);">Persiapan Persalinan</div>
+                    <div id="preg-agenda-mini" style="font-size: 0.76rem; color: var(--text-muted);">0 jadwal USG • 0% tas bersalin</div>
+                  </div>
+                  <button onclick="navigateView('preg-agenda')" class="btn-secondary" style="min-height: 36px; padding: 6px 12px; font-size: 0.74rem;">Buka Agenda</button>
+                </div>
+              </div>
+
+              <!-- Cute 3D-Style Baby Visualizer -->
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <div>
+                    <span style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--sage-primary);">Visualisasi 3D-Style Janin</span>
+                    <h3 id="viewer-week-heading" style="font-size: 1.15rem;">Minggu ke-12</h3>
+                  </div>
+                  <button onclick="resetViewerWeek()" id="btn-back-current-week" class="btn-secondary hidden" style="min-height: 34px; padding: 5px 10px; font-size: 0.72rem;">
+                    Minggu Bunda
+                  </button>
+                </div>
+
+                <div class="baby-stage">
+                  <div id="baby-3d-canvas" class="float-anim" style="width: 162px; height: 162px; display: flex; align-items: center; justify-content: center;"></div>
+                  <div>
+                    <span id="baby-fruit-pill" class="badge amber" style="font-size: 0.75rem; padding: 4px 12px;">Seukuran Jeruk Nipis</span>
+                    <div id="baby-size-text" style="font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; font-weight: 600;">Panjang ~5.4 cm • Berat ~14 g</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--text-muted);">
+                    <span>Minggu 4</span>
+                    <span>Geser untuk jelajah minggu</span>
+                    <span>Minggu 40</span>
+                  </div>
+                  <input type="range" id="baby-week-slider" class="baby-slider" min="4" max="40" value="12" oninput="onSlideBabyWeek(this.value)" />
+                </div>
+
+                <p id="baby-dev-desc" style="font-size: 0.8rem; color: var(--text-muted); background: var(--bg-soft); padding: 11px 13px; border-radius: 13px;">
+                  Memuat info perkembangan janin...
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW P2: GERAKAN BAYI & STATISTIK TRIMESTER 3 -->
+          <section id="view-preg-kicks" class="app-view hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="alert-box sage" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <div style="max-width: 660px;">
+                <span id="kick-gest-badge" class="badge sage">Pemantauan Trimester 3 (Minggu 28–40)</span>
+                <h2 style="font-size: 1.15rem; margin-top: 5px;">Penghitung Gerakan Janin (Metode Cardiff Count-to-Ten)</h2>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
+                  Berbaring santai <strong>miring ke kiri</strong>. Ketuk tombol setiap kali merasakan tendangan/gulungan hingga <strong>10 gerakan</strong> (ideal &lt; 2 jam).
+                </p>
+              </div>
+              <button onclick="openResearchModal()" class="btn-secondary">Riset &amp; Tanda Bahaya</button>
+            </div>
+
+            <div class="tablet-split-5-7">
+              <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span id="kick-status-pill" class="badge">Siap Menghitung</span>
+                  <span id="kick-timer-clock" class="tabular-nums" style="font-weight: 800; font-size: 0.92rem; background: var(--bg-soft); padding: 4px 11px; border-radius: 10px;">00:00</span>
+                </div>
+
+                <div>
+                  <button onclick="recordKick(false)" class="big-circle-btn sage-theme" aria-label="Catat Satu Gerakan Bayi">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M9.5 4.5c1.38 0 2.5 1.57 2.5 3.5 0 1.48-.66 2.75-1.6 3.26.35.72.6 1.62.6 2.74 0 1.93-1.12 3.5-2.5 3.5S6 15.93 6 14c0-1.12.25-2.02.6-2.74C5.66 10.75 5 9.48 5 8c0-1.93 1.12-3.5 2.5-3.5h2zm7 3c1.38 0 2.5 1.57 2.5 3.5 0 1.48-.66 2.75-1.6 3.26.35.72.6 1.62.6 2.74 0 1.93-1.12 3.5-2.5 3.5s-2.5-1.57-2.5-3.5c0-1.12.25-2.02.6-2.74-.94-.51-1.6-1.78-1.6-3.26 0-1.93 1.12-3.5 2.5-3.5h2z"/>
+                    </svg>
+                    <span id="kick-counter-big" class="font-serif tabular-nums" style="font-size: 1.85rem; font-weight: 700; line-height: 1;">0 / 10</span>
+                    <span style="font-size: 0.72rem; font-weight: 700;">Ketuk Tiap Gerakan</span>
+                  </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <button onclick="completeKickSession(false)" class="btn-sage">Selesai &amp; Simpan</button>
+                  <button onclick="cancelKickSession()" class="btn-secondary">Reset Sesi</button>
+                </div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                  <span style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--sage-primary);">Analitik Pola Janin</span>
+                  <h3 style="font-size: 1.15rem;">Statistik &amp; Ritme Gerakan Bayi</h3>
+                </div>
+
+                <div class="grid-3-compact">
+                  <div class="card-soft" style="padding: 10px;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted);">Rata-rata 10 Gerak</div>
+                    <div id="stat-kick-avg" class="font-serif tabular-nums" style="font-size: 1.25rem; font-weight: 700; color: var(--sage-primary); margin-top: 2px;">—</div>
+                  </div>
+                  <div class="card-soft" style="padding: 10px;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted);">Rekor Tercepat</div>
+                    <div id="stat-kick-fast" class="font-serif tabular-nums" style="font-size: 1.25rem; font-weight: 700; color: var(--rose-primary); margin-top: 2px;">—</div>
+                  </div>
+                  <div class="card-soft" style="padding: 10px;">
+                    <div style="font-size: 0.68rem; color: var(--text-muted);">Jam Teraktif</div>
+                    <div id="stat-kick-peak" class="font-serif" style="font-size: 1.15rem; font-weight: 700; color: var(--amber-primary); margin-top: 3px;">—</div>
+                  </div>
+                </div>
+
+                <div class="card-soft">
+                  <div style="display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 8px;">
+                    <strong>Durasi Capai 10 Gerakan (Menit)</strong>
+                    <span style="color: var(--text-muted);">Batas klinis: 120 mnt</span>
+                  </div>
+                  <div id="kick-chart-area" style="min-height: 120px; display: flex; align-items: flex-end; justify-content: center;"></div>
+                </div>
+
+                <div id="kick-slots-grid" class="grid-4-compact"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="font-size: 1.1rem;">Riwayat Sesi Gerakan Janin</h3>
+                <button onclick="confirmClearKicks()" class="btn-secondary" style="min-height: 36px; padding: 6px 12px; font-size: 0.74rem;">Hapus Semua</button>
+              </div>
+              <div id="kick-history-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+            </div>
+          </section>
+
+          <!-- VIEW P3: PENCATAT KONTRAKSI -->
+          <section id="view-preg-contraction" class="app-view hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div id="rule-511-alert" class="alert-box">
+              <strong style="display: block; font-size: 0.88rem;">Panduan Aturan 5-1-1 Persalinan</strong>
+              <span id="rule-511-desc" style="font-size: 0.78rem; color: var(--text-muted);">
+                Segera ke klinik/RS bersalin jika kontraksi datang setiap <strong>5 menit</strong> (atau kurang), berlangsung minimal <strong>1 menit</strong> (60 detik), dan pola ini bertahan selama <strong>1 jam</strong>.
+              </span>
+            </div>
+
+            <div class="tablet-split-5-7">
+              <div class="card" style="text-align: center; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span id="cont-status-pill" class="badge">Siap Mencatat</span>
+                  <span id="cont-last-gap" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;">Jeda terakhir: —</span>
+                </div>
+
+                <div>
+                  <div id="cont-stopwatch-display" class="font-serif tabular-nums" style="font-size: 2.5rem; font-weight: 700; color: var(--rose-primary);">00:00</div>
+                  <button onclick="toggleContractionTimer()" id="cont-circle-btn" class="big-circle-btn">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+                    <span id="cont-circle-label" style="font-size: 0.96rem; font-weight: 800;">Mulai Kontraksi</span>
+                    <span style="font-size: 0.68rem; opacity: 0.9;">Ketuk saat perut mengencang</span>
+                  </button>
+                </div>
+
+                <div class="grid-3-compact">
+                  <div class="card-soft" style="padding: 9px;">
+                    <div style="font-size: 0.66rem; color: var(--text-muted);">Rata-rata Durasi</div>
+                    <div id="stat-cont-dur" class="tabular-nums" style="font-weight: 800; font-size: 0.9rem; margin-top: 2px;">—</div>
+                  </div>
+                  <div class="card-soft" style="padding: 9px;">
+                    <div style="font-size: 0.66rem; color: var(--text-muted);">Rata-rata Jarak</div>
+                    <div id="stat-cont-int" class="tabular-nums" style="font-weight: 800; font-size: 0.9rem; margin-top: 2px;">—</div>
+                  </div>
+                  <div class="card-soft" style="padding: 9px;">
+                    <div style="font-size: 0.66rem; color: var(--text-muted);">Total (1 Jam)</div>
+                    <div id="stat-cont-1h" class="tabular-nums" style="font-weight: 800; font-size: 0.9rem; margin-top: 2px;">0x</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <h3 style="font-size: 1.1rem;">Riwayat Kontraksi</h3>
+                    <p style="font-size: 0.74rem; color: var(--text-muted);">Jarak dihitung dari awal kontraksi ke awal kontraksi berikutnya.</p>
+                  </div>
+                  <button onclick="confirmClearContractions()" class="btn-secondary" style="min-height: 36px; padding: 6px 12px; font-size: 0.74rem;">Hapus</button>
+                </div>
+                <div id="cont-history-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;" class="native-scroll"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW P4: AGENDA USG & TAS BERSALIN (KHUSUS MODE KEHAMILAN) -->
+          <section id="view-preg-agenda" class="app-view hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="tablet-split">
+              <!-- Jadwal Kontrol Dokter & USG -->
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                  <span class="badge">Antenatal Care</span>
+                  <h3 style="font-size: 1.15rem; margin-top: 5px;">Jadwal Kontrol Dokter &amp; USG</h3>
+                </div>
+                <div class="grid-2-equal" style="gap: 8px;">
+                  <input type="date" id="usg-date-in" class="form-input" />
+                  <input type="text" id="usg-title-in" class="form-input" placeholder="Contoh: USG Trimester 3" />
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="usg-note-in" class="form-input" placeholder="Nama dokter / klinik / catatan..." />
+                  <button onclick="addUsgSchedule()" class="btn-primary" style="flex-shrink: 0;">+ Tambah</button>
+                </div>
+                <div id="usg-list-container" style="display: flex; flex-direction: column; gap: 8px;"></div>
+              </div>
+
+              <!-- Checklist Tas Bersalin -->
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <span class="badge sage">Persiapan Lahiran</span>
+                    <h3 style="font-size: 1.15rem; margin-top: 5px;">Checklist Tas Bersalin</h3>
+                  </div>
+                  <span id="bag-pct-pill" class="badge sage tabular-nums">0 / 0</span>
+                </div>
+                <div class="progress-track">
+                  <div id="bag-bar-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="bag-item-in" class="form-input" placeholder="Tambah perlengkapan Ibu / Bayi..." />
+                  <button onclick="addBagItem()" class="btn-sage" style="flex-shrink: 0;">+ Item</button>
+                </div>
+                <div id="bag-list-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;" class="native-scroll"></div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- =================================================================
+             MODE B: SIKLUS HAID (PERIOD & FERTILITY MODE VIEWS - 100% SEPARATE)
+             ================================================================= -->
+        <div id="mode-period-root" class="view-container hidden">
+
+          <!-- VIEW H1: BERANDA SIKLUS HAID -->
+          <section id="view-period-home" class="app-view" style="display: flex; flex-direction: column; gap: 14px;">
+
+            <!-- Setup Tanggal Haid Pertama Prompt -->
+            <div id="period-setup-banner" class="alert-box" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <div>
+                <strong style="display: block; font-size: 0.88rem;">Mulai Catat Siklus Menstruasi Bunda</strong>
+                <span style="font-size: 0.76rem; color: var(--text-muted);">Pilih tanggal hari pertama haid terakhir untuk memprediksi haid berikutnya &amp; masa subur.</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <input type="date" id="period-quick-lmp" class="form-input" style="width: auto;" />
+                <button onclick="saveQuickDate('period-quick-lmp')" class="btn-primary">Simpan Tanggal</button>
+              </div>
+            </div>
+
+            <!-- Quick Action Hero Cards (KHUSUS SIKLUS HAID: Catat Haid Hari Ini & Masa Subur) -->
+            <div class="grid-2-equal">
+              <div class="hero-card rose">
+                <div>
+                  <div class="hero-tag"><span>Pencatat Menstruasi Instan</span></div>
+                  <h2 style="font-size: 1.2rem; margin-top: 8px;">Haid Mulai Hari Ini?</h2>
+                  <p style="font-size: 0.76rem; opacity: 0.92; margin-top: 3px;">
+                    Tandai hari ini sebagai Hari ke-1 siklus baru untuk memperbarui prediksi kalender otomatis.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button onclick="logPeriodStartedToday()" class="btn-hero-white">
+                    <span>Tandai Haid Hari Ini</span>
+                  </button>
+                  <button onclick="navigateView('period-calendar')" class="btn-hero-glass" aria-label="Buka Kalender Haid">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-card sage">
+                <div>
+                  <div class="hero-tag"><span>Kesuburan &amp; Ovulasi</span></div>
+                  <h2 id="period-hero-fertile-title" style="font-size: 1.2rem; margin-top: 8px;">Prediksi Masa Subur</h2>
+                  <p id="period-hero-fertile-desc" style="font-size: 0.76rem; opacity: 0.92; margin-top: 3px;">
+                    Pantau jendela subur, hari puncak ovulasi, dan gejala harian tubuh Bunda.
+                  </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <button onclick="navigateView('period-calendar')" class="btn-hero-white sage">
+                    <span>Catat Gejala &amp; Mood</span>
+                  </button>
+                  <button onclick="navigateView('period-insights')" class="btn-hero-glass" aria-label="Analisis Siklus">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Cycle Metric Cards -->
+            <div class="grid-3-compact">
+              <div class="card">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Hari Siklus Saat Ini</div>
+                <div id="per-cycle-day-val" class="font-serif tabular-nums" style="font-size: 1.65rem; font-weight: 700; color: var(--rose-primary); margin-top: 4px;">Hari ke-1</div>
+                <div id="per-phase-val" style="font-size: 0.72rem; font-weight: 700; color: var(--sage-primary); margin-top: 2px;">—</div>
+              </div>
+              <div class="card">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Prediksi Haid Berikutnya</div>
+                <div id="per-next-date-val" style="font-size: 0.98rem; font-weight: 800; margin-top: 6px;">—</div>
+                <div id="per-days-left-val" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">—</div>
+              </div>
+              <div class="card">
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Jendela Masa Subur</div>
+                <div id="per-fertile-win-val" style="font-size: 0.92rem; font-weight: 800; color: var(--sage-primary); margin-top: 6px;">—</div>
+                <div id="per-ovulation-val" style="font-size: 0.72rem; color: var(--text-muted); margin-top: 3px;">Ovulasi: —</div>
+              </div>
+            </div>
+
+            <!-- Phase Wellness Guidance Card -->
+            <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="badge sage">Panduan Fase Tubuh Hari Ini</span>
+                <span id="per-cycle-len-pill" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700;">Siklus 28 Hari</span>
+              </div>
+              <h3 id="per-wellness-title" style="font-size: 1.15rem;">Kenali Ritme Hormon Bunda</h3>
+              <p id="per-wellness-desc" style="font-size: 0.82rem; color: var(--text-muted);">
+                Atur tanggal hari pertama haid terakhir untuk melihat fase folikuler, jendela ovulasi, dan rekomendasi nutrisi harian.
+              </p>
+            </div>
+          </section>
+
+          <!-- VIEW H2: KALENDER HAID & PENCATAT HARIAN -->
+          <section id="view-period-calendar" class="app-view hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="tablet-split">
+              <!-- Interactive Monthly Calendar -->
+              <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                  <button onclick="changeCalMonth(-1)" class="icon-btn" aria-label="Bulan Sebelumnya">‹</button>
+                  <h3 id="cal-header-title" style="font-size: 1.08rem;">Bulan Tahun</h3>
+                  <button onclick="changeCalMonth(1)" class="icon-btn" aria-label="Bulan Berikutnya">›</button>
+                </div>
+
+                <div class="cal-grid">
+                  <div class="cal-day-header">Min</div>
+                  <div class="cal-day-header">Sen</div>
+                  <div class="cal-day-header">Sel</div>
+                  <div class="cal-day-header">Rab</div>
+                  <div class="cal-day-header">Kam</div>
+                  <div class="cal-day-header">Jum</div>
+                  <div class="cal-day-header">Sab</div>
+                </div>
+                <div id="cal-days-container" class="cal-grid" style="margin-top: 4px;"></div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; font-size: 0.72rem; color: var(--text-muted);">
+                  <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--rose-light);"></span> Hari Haid</span>
+                  <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 10px; height: 10px; border-radius: 3px; background: var(--sage-light);"></span> Masa Subur</span>
+                  <span style="display: inline-flex; align-items: center; gap: 5px;"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--amber-primary);"></span> Ada Catatan</span>
+                </div>
+              </div>
+
+              <!-- Daily Flow, Mood & Symptom Logger -->
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                  <div>
+                    <span style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; color: var(--rose-primary);">Catatan Harian</span>
+                    <h3 id="cal-selected-label" style="font-size: 1.08rem;">Hari Ini</h3>
+                  </div>
+                  <button onclick="setSelectedAsPeriodStart()" class="btn-secondary" style="min-height: 36px; padding: 6px 11px; font-size: 0.72rem;">
+                    Jadikan Hari ke-1 Haid
+                  </button>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Aliran Menstruasi</label>
+                  <div id="per-flow-chips" class="chip-row">
+                    <button type="button" onclick="pickChip('per-flow-chips', 'Tidak Ada')" class="chip">Tidak Ada</button>
+                    <button type="button" onclick="pickChip('per-flow-chips', 'Flek')" class="chip">Flek</button>
+                    <button type="button" onclick="pickChip('per-flow-chips', 'Ringan')" class="chip">Ringan</button>
+                    <button type="button" onclick="pickChip('per-flow-chips', 'Sedang')" class="chip">Sedang</button>
+                    <button type="button" onclick="pickChip('per-flow-chips', 'Deras')" class="chip">Deras</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Suasana Hati (Mood)</label>
+                  <div id="per-mood-chips" class="chip-row">
+                    <button type="button" onclick="pickChip('per-mood-chips', 'Bahagia')" class="chip">Bahagia</button>
+                    <button type="button" onclick="pickChip('per-mood-chips', 'Tenang')" class="chip">Tenang</button>
+                    <button type="button" onclick="pickChip('per-mood-chips', 'Sensitif')" class="chip">Sensitif</button>
+                    <button type="button" onclick="pickChip('per-mood-chips', 'Lelah')" class="chip">Lelah</button>
+                    <button type="button" onclick="pickChip('per-mood-chips', 'Cemas')" class="chip">Cemas</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Gejala Fisik</label>
+                  <div id="per-sym-chips" class="chip-row">
+                    <button type="button" onclick="toggleChip(this)" class="chip">Kram Perut</button>
+                    <button type="button" onclick="toggleChip(this)" class="chip">Sakit Kepala</button>
+                    <button type="button" onclick="toggleChip(this)" class="chip">Nyeri Payudara</button>
+                    <button type="button" onclick="toggleChip(this)" class="chip">Punggung Pegal</button>
+                    <button type="button" onclick="toggleChip(this)" class="chip">Jerawat</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Catatan Pribadi</label>
+                  <input type="text" id="per-note-in" class="form-input" placeholder="Tulis catatan kondisi tubuh hari ini..." />
+                </div>
+
+                <button onclick="savePeriodDayEntry()" class="btn-primary">Simpan Catatan Harian</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW H3: ANALISIS & RIWAYAT SIKLUS HAID -->
+          <section id="view-period-insights" class="app-view hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="tablet-split">
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                  <span class="badge sage">Ringkasan Kesehatan Reproduksi</span>
+                  <h3 style="font-size: 1.15rem; margin-top: 5px;">Statistik &amp; Prediksi 3 Siklus Ke Depan</h3>
+                </div>
+                <div class="grid-2-equal" style="gap: 8px;">
+                  <div class="card-soft">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">Panjang Siklus Rata-rata</div>
+                    <div id="ins-cycle-len" class="font-serif" style="font-size: 1.35rem; font-weight: 700; color: var(--rose-primary); margin-top: 2px;">28 Hari</div>
+                  </div>
+                  <div class="card-soft">
+                    <div style="font-size: 0.7rem; color: var(--text-muted);">Durasi Haid Rata-rata</div>
+                    <div id="ins-period-len" class="font-serif" style="font-size: 1.35rem; font-weight: 700; color: var(--sage-primary); margin-top: 2px;">5 Hari</div>
+                  </div>
+                </div>
+                <div id="future-cycles-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <h3 style="font-size: 1.15rem;">Riwayat Catatan Harian</h3>
+                    <p style="font-size: 0.74rem; color: var(--text-muted);">Rekap aliran haid, mood, dan gejala yang pernah Bunda catat.</p>
+                  </div>
+                </div>
+                <div id="period-logs-history" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;" class="native-scroll"></div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- =================================================================
+             SHARED VIEW: PENGATURAN & CADANGAN DATA (ACCESSIBLE IN BOTH MODES)
+             ================================================================= -->
+        <div id="mode-settings-root" class="view-container hidden">
+          <div class="tablet-split">
+            <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <h3 style="font-size: 1.18rem;">Profil Bunda &amp; Kalender Medis</h3>
+                <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">
+                  Tanggal HPHT / Hari Pertama Haid Terakhir menjadi acuan perhitungan kedua mode.
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Nama Panggilan Bunda</label>
+                <input type="text" id="set-name-in" class="form-input" placeholder="Contoh: Bunda Nadia" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">HPHT / Hari Pertama Haid Terakhir</label>
+                <input type="date" id="set-hpht-in" class="form-input" />
+              </div>
+
+              <div class="grid-2-equal" style="gap: 10px;">
+                <div class="form-group">
+                  <label class="form-label">Rata-rata Siklus (Hari)</label>
+                  <input type="number" id="set-cycle-in" class="form-input" min="20" max="45" value="28" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Lama Haid (Hari)</label>
+                  <input type="number" id="set-plen-in" class="form-input" min="2" max="10" value="5" />
+                </div>
+              </div>
+
+              <button onclick="saveSettingsForm()" class="btn-primary">Simpan Pengaturan</button>
+            </div>
+
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div>
+                  <h3 style="font-size: 1.18rem;">Cadangan Data &amp; Privasi Offline</h3>
+                  <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 3px;">
+                    Seluruh data disimpan lokal di perangkat (offline-first). Ekspor ke file JSON untuk mencadangkan data kapan saja.
+                  </p>
+                </div>
+
+                <div class="card-soft" style="font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Penyimpanan Lokal:</span>
+                    <strong style="color: var(--sage-primary);">Aktif (Offline)</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Sesi Gerakan Janin:</span>
+                    <strong id="set-count-kicks">0 sesi</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Catatan Kontraksi:</span>
+                    <strong id="set-count-cont">0 catatan</strong>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Catatan Harian Haid:</span>
+                    <strong id="set-count-period">0 hari</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button onclick="exportBackupJSON()" class="btn-sage">Ekspor Cadangan Data (.JSON)</button>
+                <label class="btn-secondary" style="cursor: pointer;">
+                  <span>Pulihkan Data dari File (.JSON)</span>
+                  <input type="file" accept=".json" onchange="importBackupJSON(event)" style="display: none;" />
+                </label>
+                <button onclick="confirmResetAll()" class="btn-secondary" style="color: var(--danger-primary); border-color: var(--danger-primary);">
+                  Hapus Semua Data &amp; Mulai Bersih
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <!-- FIXED MOBILE BOTTOM TAB BAR (DYNAMICALLY RENDERED PER MODE!) -->
+      <nav id="mobile-bottom-bar" class="mobile-tab-bar" aria-label="Navigasi Bawah"></nav>
+
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. STATE & OFFLINE LOCALSTORAGE ENGINE (CLEAN SLATE - ZERO FAKE DATA)
+       ===================================================================== */
+    const STORAGE_KEY = 'bundacare_native_v3';
+
+    const DEFAULT_BAG = [
+      { id: 1, text: 'Buku KIA / Rekam Medis & Kartu Identitas', done: false },
+      { id: 2, text: 'Baju kancing depan untuk Ibu (3–4 stel)', done: false },
+      { id: 3, text: 'Pakaian bayi baru lahir, bedong & topi lembut', done: false },
+      { id: 4, text: 'Popok newborn & tisu basah non-alkohol', done: false },
+      { id: 5, text: 'Pembalut nifas & perlengkapan mandi Ibu', done: false }
+    ];
+
+    function defaultCleanState() {
+      return {
+        theme: 'light',
+        mode: 'pregnancy', // 'pregnancy' | 'period'
+        activeView: 'preg-home',
+        userName: 'Bunda',
+        hphtDate: '',
+        cycleLength: 28,
+        periodLength: 5,
+        previewWeek: null,
+        activeContractionStart: null,
+        contractions: [],
+        activeKickSession: null,
+        kickSessions: [],
+        periodLogs: {},
+        usgSchedules: [],
+        hospitalBag: JSON.parse(JSON.stringify(DEFAULT_BAG))
+      };
+    }
+
+    let state = loadAppState();
+    let contractionInterval = null;
+    let kickInterval = null;
+    let calCursor = new Date();
+    let selectedCalISO = toISO(new Date());
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultCleanState();
+        return { ...defaultCleanState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultCleanState();
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan ke penyimpanan lokal.');
+      }
+    }
+
+    /* =====================================================================
+       2. MODE-SEPARATED NAVIGATION DEFINITIONS (PREGNANCY vs PERIOD)
+       ===================================================================== */
+    const MODE_ROUTES = {
+      pregnancy: [
+        {
+          id: 'preg-home',
+          label: 'Beranda',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>`
+        },
+        {
+          id: 'preg-kicks',
+          label: 'Gerakan Bayi',
+          badgeFn: () => state.activeKickSession ? `${state.activeKickSession.count}/10` : '',
+          badgeColor: 'sage',
+          liveFn: () => Boolean(state.activeKickSession),
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/></svg>`
+        },
+        {
+          id: 'preg-contraction',
+          label: 'Kontraksi',
+          badgeFn: () => state.activeContractionStart !== null ? 'LIVE' : '',
+          badgeColor: 'rose',
+          liveFn: () => state.activeContractionStart !== null,
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>`
+        },
+        {
+          id: 'preg-agenda',
+          label: 'Agenda & Tas',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>`
+        }
+      ],
+      period: [
+        {
+          id: 'period-home',
+          label: 'Siklus Haid',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c-3.8 4.6-6.75 7.9-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.35-2.95-6.65-6.75-11.25z"/></svg>`
+        },
+        {
+          id: 'period-calendar',
+          label: 'Kalender & Catat',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
+        },
+        {
+          id: 'period-insights',
+          label: 'Analisis Siklus',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`
+        },
+        {
+          id: 'shared-settings',
+          label: 'Pengaturan',
+          icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>`
+        }
+      ]
+    };
+
+    function renderNavigationBars() {
+      const routes = MODE_ROUTES[state.mode];
+      const isPeriod = state.mode === 'period';
+
+      // Mobile Bottom Tab Bar (4 ergonomic items)
+      const mobBar = document.getElementById('mobile-bottom-bar');
+      mobBar.innerHTML = routes.map(r => {
+        const isActive = state.activeView === r.id;
+        const liveDot = r.liveFn && r.liveFn() ? `<span class="live-indicator ${r.badgeColor === 'sage' ? 'sage' : ''}"></span>` : '';
+        return `
+          <button onclick="navigateView('${r.id}')" class="tab-bar-btn ${isActive ? 'active' : ''} ${isActive && isPeriod ? 'period-active' : ''}">
+            ${liveDot}
+            ${r.icon}
+            <span>${r.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Tablet / Desktop Left Rail (routes + Pengaturan always accessible)
+      const railRoutes = state.mode === 'pregnancy'
+        ? [...routes, {
+            id: 'shared-settings',
+            label: 'Pengaturan',
+            icon: MODE_ROUTES.period[3].icon
+          }]
+        : routes;
+
+      const railNav = document.getElementById('tablet-rail-nav');
+      railNav.innerHTML = railRoutes.map(r => {
+        const isActive = state.activeView === r.id;
+        const badgeTxt = r.badgeFn ? r.badgeFn() : '';
+        const badgeHtml = badgeTxt ? `<span class="rail-badge ${r.badgeColor === 'sage' ? 'sage' : ''}">${badgeTxt}</span>` : '';
+        return `
+          <button onclick="navigateView('${r.id}')" class="rail-nav-btn ${isActive ? 'active' : ''} ${isActive && isPeriod ? 'period-active' : ''}">
+            ${r.icon}
+            <span>${r.label}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setAppMode(newMode) {
+      if (state.mode === newMode) return;
+      state.mode = newMode;
+      state.activeView = newMode === 'pregnancy' ? 'preg-home' : 'period-home';
+      saveAppState();
+      document.getElementById('native-scroll-body').scrollTop = 0;
+      renderAll();
+      showToast(newMode === 'pregnancy' ? 'Mode Kehamilan Aktif' : 'Mode Siklus Haid Aktif');
+    }
+
+    function navigateView(viewId) {
+      state.activeView = viewId;
+      saveAppState();
+      document.getElementById('native-scroll-body').scrollTop = 0;
+      renderAll();
+    }
+
+    /* =====================================================================
+       3. FETAL DEVELOPMENT KNOWLEDGE BASE (WEEKS 4–40) & 3D-STYLE SVG
+       ===================================================================== */
+    const FETAL_DATA = {
+      4:  { fruit: 'Biji Opium', len: '0.2 cm', wt: '< 1 g', desc: 'Embrio menempel di dinding rahim dan kantung ketuban mulai terbentuk.' },
+      5:  { fruit: 'Biji Wijen', len: '0.3 cm', wt: '< 1 g', desc: 'Tabung saraf dan bakal jantung mungil mulai terbentuk dan berdetak.' },
+      6:  { fruit: 'Kacang Polong', len: '0.6 cm', wt: '1 g', desc: 'Detak jantung janin mulai tampak di USG; tunas lengan dan kaki muncul.' },
+      7:  { fruit: 'Buah Blueberry', len: '1.3 cm', wt: '1.5 g', desc: 'Otak berkembang pesat dan fitur wajah mungil mulai terbentuk.' },
+      8:  { fruit: 'Buah Raspberry', len: '1.6 cm', wt: '2 g', desc: 'Jari tangan dan kaki mulai terpisah; janin mulai bergerak halus.' },
+      9:  { fruit: 'Buah Ceri', len: '2.3 cm', wt: '4 g', desc: 'Organ vital mulai berfungsi dan ekor embrionik menghilang.' },
+      10: { fruit: 'Buah Stroberi', len: '3.1 cm', wt: '7 g', desc: 'Masa kritis pembentukan organ selesai; kuku-kuku mungil mulai tumbuh.' },
+      11: { fruit: 'Buah Ara', len: '4.1 cm', wt: '10 g', desc: 'Janin sudah bisa menelan cairan ketuban dan meregangkan tubuhnya.' },
+      12: { fruit: 'Jeruk Nipis', len: '5.4 cm', wt: '14 g', desc: 'Refleks mengisap dan mengepalkan jari mulai aktif di akhir Trimester 1.' },
+      13: { fruit: 'Kacang Kapri', len: '7.4 cm', wt: '23 g', desc: 'Sidik jari unik si kecil sudah terbentuk di ujung jari mungilnya.' },
+      14: { fruit: 'Buah Lemon', len: '8.7 cm', wt: '43 g', desc: 'Otot wajah aktif berlatih ekspresi; memasuki Trimester 2 yang nyaman.' },
+      15: { fruit: 'Buah Apel', len: '10.1 cm', wt: '70 g', desc: 'Janin mulai sensitif terhadap cahaya meski kelopak matanya tertutup.' },
+      16: { fruit: 'Buah Alpukat', len: '11.6 cm', wt: '100 g', desc: 'Tulang makin kuat dan Bunda mungkin mulai merasakan kedutan halus.' },
+      17: { fruit: 'Buah Pir', len: '13.0 cm', wt: '140 g', desc: 'Jaringan lemak mulai terbentuk untuk menjaga kehangatan tubuh bayi.' },
+      18: { fruit: 'Ubi Jalar', len: '14.2 cm', wt: '190 g', desc: 'Telinga sudah di posisi akhir; bayi mulai mendengar detak jantung Bunda.' },
+      19: { fruit: 'Buah Mangga', len: '15.3 cm', wt: '240 g', desc: 'Lapisan pelindung kulit (vernix caseosa) menyelimuti tubuh janin.' },
+      20: { fruit: 'Buah Pisang', len: '16.4 cm', wt: '300 g', desc: 'Pertengahan kehamilan! Tendangan si kecil makin terasa jelas.' },
+      21: { fruit: 'Wortel Besar', len: '26.7 cm', wt: '360 g', desc: 'Alis dan bulu mata tampak jelas; indra pengecap mulai mengenali rasa.' },
+      22: { fruit: 'Buah Pepaya', len: '27.8 cm', wt: '430 g', desc: 'Janin merespons suara Bunda dan Ayah dengan gerakan atau detak jantung.' },
+      23: { fruit: 'Jeruk Bali', len: '28.9 cm', wt: '500 g', desc: 'Paru-paru mulai memproduksi surfaktan untuk persiapan bernapas.' },
+      24: { fruit: 'Jagung Manis', len: '30.0 cm', wt: '600 g', desc: 'Telinga bagian dalam berkembang; bayi mengenali keseimbangan posisi.' },
+      25: { fruit: 'Kembang Kol', len: '34.6 cm', wt: '660 g', desc: 'Kapiler darah terbentuk di bawah kulit membuat kulit tampak kemerahan.' },
+      26: { fruit: 'Selada Keriting', len: '35.6 cm', wt: '760 g', desc: 'Kelopak mata mulai terbuka dan berkedip; pola tidur mulai teratur.' },
+      27: { fruit: 'Brokoli Besar', len: '36.6 cm', wt: '875 g', desc: 'Akhir Trimester 2; aktivitas otak dan gelombang mimpi REM mulai tampak.' },
+      28: { fruit: 'Terong Ungu', len: '37.6 cm', wt: '1.0 kg', desc: 'Memasuki Trimester 3! Saatnya rutin menghitung 10 gerakan janin.' },
+      29: { fruit: 'Labu Madu', len: '38.6 cm', wt: '1.15 kg', desc: 'Otot dan paru-paru terus matang; tendangan terasa makin bertenaga.' },
+      30: { fruit: 'Kubis Besar', len: '39.9 cm', wt: '1.3 kg', desc: 'Otak berkembang pesat dengan lipatan baru; pantau ritme gerak harian.' },
+      31: { fruit: 'Kelapa Muda', len: '41.1 cm', wt: '1.5 kg', desc: 'Kelima panca indra bayi sudah aktif memproses rangsangan dari luar.' },
+      32: { fruit: 'Bengkuang Besar', len: '42.4 cm', wt: '1.7 kg', desc: 'Puncak pemantauan Trimester 3: sensasi tendangan berubah menjadi dorongan.' },
+      33: { fruit: 'Buah Nanas', len: '43.7 cm', wt: '1.9 kg', desc: 'Tulang tengkorak tetap lentur untuk memudahkan proses kelahiran nanti.' },
+      34: { fruit: 'Melon Jingga', len: '45.0 cm', wt: '2.15 kg', desc: 'Sistem saraf pusat dan paru-paru makin matang sempurna.' },
+      35: { fruit: 'Melon Madu', len: '46.2 cm', wt: '2.4 kg', desc: 'Ginjal berkembang penuh dan berat badan bertambah ~200g/minggu.' },
+      36: { fruit: 'Pepaya California', len: '47.4 cm', wt: '2.6 kg', desc: 'Kepala bayi mulai turun ke rongga panggul; napas Bunda terasa lebih lega.' },
+      37: { fruit: 'Labu Siam Besar', len: '48.6 cm', wt: '2.85 kg', desc: 'Cukup bulan awal (Early Term); tas bersalin wajib sudah siap.' },
+      38: { fruit: 'Buah Blewah', len: '49.8 cm', wt: '3.1 kg', desc: 'Genggaman tangan bayi sudah kuat; tetap pantau 10 gerakan tiap hari.' },
+      39: { fruit: 'Semangka Kecil', len: '50.7 cm', wt: '3.3 kg', desc: 'Cukup bulan penuh (Full Term)! Si kecil siap bertemu Bunda kapan saja.' },
+      40: { fruit: 'Buah Semangka', len: '51.2 cm', wt: '3.5 kg', desc: 'Hari Perkiraan Lahir (HPL)! Tetap tenang dan kenali kontraksi 5-1-1.' }
+    };
+
+    function render3DBabySVG(week) {
+      const stage = week < 10 ? 'early' : (week < 26 ? 'mid' : 'late');
+      const scale = stage === 'early' ? 0.74 : (stage === 'mid' ? 0.92 : 1.05);
+      const skinStart = stage === 'early' ? '#FFDCE4' : '#FFE3D8';
+      const skinEnd = stage === 'early' ? '#F39EB2' : '#F4B49F';
+      const eyeClosed = week < 26;
+
+      return `
+        <svg width="158" height="158" viewBox="0 0 200 200" style="transform: scale(${scale}); transition: transform 0.25s ease;">
+          <defs>
+            <radialGradient id="wombGlow" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+              <stop offset="55%" stop-color="#FFD4DE" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#E5738A" stop-opacity="0.32"/>
+            </radialGradient>
+            <radialGradient id="skin3D" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${skinStart}"/>
+              <stop offset="68%" stop-color="${skinEnd}"/>
+              <stop offset="100%" stop-color="#D98B78"/>
+            </radialGradient>
+            <filter id="babyShadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#C8556D" flood-opacity="0.22"/>
+            </filter>
+          </defs>
+          <circle cx="100" cy="100" r="88" fill="url(#wombGlow)" stroke="#FFFFFF" stroke-width="2.5" stroke-opacity="0.8"/>
+          <ellipse cx="70" cy="52" rx="22" ry="9" transform="rotate(-28 70 52)" fill="#FFFFFF" opacity="0.55"/>
+          <circle cx="152" cy="58" r="4" fill="#FFFFFF" opacity="0.75"/>
+          <circle cx="46" cy="136" r="3.5" fill="#FFFFFF" opacity="0.65"/>
+          <g filter="url(#babyShadow)">
+            <path d="M104 128 C128 142, 152 134, 165 116" fill="none" stroke="#F497AC" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+            <ellipse cx="105" cy="122" rx="${stage === 'late' ? 32 : 25}" ry="${stage === 'late' ? 36 : 29}" transform="rotate(-18 105 122)" fill="url(#skin3D)"/>
+            <ellipse cx="80" cy="144" rx="15" ry="10" transform="rotate(24 80 144)" fill="url(#skin3D)"/>
+            <ellipse cx="94" cy="150" rx="14" ry="9" transform="rotate(10 94 150)" fill="url(#skin3D)"/>
+            <circle cx="96" cy="76" r="${stage === 'early' ? 28 : 33}" fill="url(#skin3D)"/>
+            <ellipse cx="84" cy="59" rx="11" ry="5" transform="rotate(-24 84 59)" fill="#FFFFFF" opacity="0.45"/>
+            ${stage !== 'early' ? `<path d="M92 43 C96 34, 105 35, 103 44" fill="none" stroke="#C98A74" stroke-width="3" stroke-linecap="round"/>` : ''}
+            ${eyeClosed
+              ? `<path d="M80 76 Q85 81 90 76" fill="none" stroke="#6E4A44" stroke-width="2.4" stroke-linecap="round"/>
+                 <path d="M101 76 Q106 81 111 76" fill="none" stroke="#6E4A44" stroke-width="2.4" stroke-linecap="round"/>`
+              : `<circle cx="85" cy="75" r="3.4" fill="#4E3531"/><circle cx="84" cy="74" r="1.1" fill="#FFF"/>
+                 <circle cx="106" cy="75" r="3.4" fill="#4E3531"/><circle cx="105" cy="74" r="1.1" fill="#FFF"/>`
+            }
+            <ellipse cx="77" cy="83" rx="5.5" ry="3.2" fill="#F27993" opacity="0.55"/>
+            <ellipse cx="114" cy="83" rx="5.5" ry="3.2" fill="#F27993" opacity="0.55"/>
+            <path d="M91 86 Q95.5 91 100 86" fill="none" stroke="#8C534B" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="83" cy="114" rx="13" ry="8" transform="rotate(-28 83 114)" fill="url(#skin3D)"/>
+            <circle cx="75" cy="109" r="5.5" fill="url(#skin3D)"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       4. DATE & MEDICAL CALCULATORS (PREGNANCY & MENSTRUAL CYCLE)
+       ===================================================================== */
+    function toISO(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseISO(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    function formatIndoDate(d, short = false) {
+      if (!d || isNaN(d.getTime())) return '—';
+      return d.toLocaleDateString('id-ID', short
+        ? { day: 'numeric', month: 'short', year: 'numeric' }
+        : { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function fmtDuration(sec) {
+      const s = Math.max(0, Math.round(sec));
+      if (s < 60) return `${s} dtk`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return r > 0 ? `${m} mnt ${r} dtk` : `${m} mnt`;
+    }
+
+    function getPregnancyStats() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const hpht = parseISO(state.hphtDate);
+      if (!hpht) return { hasDate: false, weeks: 12, days: 0, trimester: 1, edd: null, remainingDays: null, pct: 0 };
+
+      const diffDays = Math.max(0, Math.floor((today - hpht) / 86400000));
+      const weeks = Math.floor(diffDays / 7);
+      const days = diffDays % 7;
+      const edd = new Date(hpht.getTime() + 280 * 86400000);
+      const remainingDays = Math.ceil((edd - today) / 86400000);
+      const trimester = weeks < 14 ? 1 : (weeks < 28 ? 2 : 3);
+      const pct = Math.min(100, Math.max(0, Math.round((diffDays / 280) * 100)));
+      return { hasDate: true, hpht, weeks, days, trimester, edd, remainingDays, pct };
+    }
+
+    function getPeriodStats() {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const start = parseISO(state.hphtDate);
+      const cycleLen = Number(state.cycleLength) || 28;
+      const periodLen = Number(state.periodLength) || 5;
+
+      if (!start) {
+        return { hasDate: false, cycleDay: 1, phase: 'Belum Diatur', nextPeriod: null, daysUntil: null, fertileStart: null, fertileEnd: null, ovulation: null };
+      }
+
+      const elapsed = Math.floor((today - start) / 86400000);
+      const modDay = elapsed >= 0 ? (elapsed % cycleLen) + 1 : 1;
+      const cyclesPassed = elapsed >= 0 ? Math.floor(elapsed / cycleLen) : 0;
+      const currentCycleStart = new Date(start.getTime() + cyclesPassed * cycleLen * 86400000);
+      const nextPeriod = new Date(currentCycleStart.getTime() + cycleLen * 86400000);
+      const daysUntil = Math.max(0, Math.ceil((nextPeriod - today) / 86400000));
+
+      const ovulation = new Date(nextPeriod.getTime() - 14 * 86400000);
+      const fertileStart = new Date(ovulation.getTime() - 5 * 86400000);
+      const fertileEnd = new Date(ovulation.getTime() + 1 * 86400000);
+
+      let phase = 'Fase Folikuler';
+      let wellnessTitle = 'Energi Tubuh Meningkat (Fase Folikuler)';
+      let wellnessDesc = 'Kadar estrogen mulai naik; waktu yang baik untuk aktivitas fisik ringan, hidrasi cukup, dan asupan protein serta zat besi.';
+      if (modDay <= periodLen) {
+        phase = 'Fase Menstruasi';
+        wellnessTitle = 'Istirahat & Pemulihan (Fase Menstruasi)';
+        wellnessDesc = 'Perbanyak minum air hangat, konsumsi makanan kaya zat besi (bayam, daging tanpa lemak, kacang-kacangan), dan kompres hangat bila perut kram.';
+      } else if (today >= fertileStart && today <= fertileEnd) {
+        phase = 'Masa Subur & Ovulasi';
+        wellnessTitle = 'Puncak Kesuburan (Jendela Ovulasi)';
+        wellnessDesc = 'Peluang kehamilan tertinggi berada di sekitar hari ovulasi. Catat perubahan suhu basal atau lendir serviks pada kalender.';
+      } else if (today > fertileEnd) {
+        phase = 'Fase Luteal (Pra-Haid)';
+        wellnessTitle = 'Fase Luteal & Pencegahan PMS';
+        wellnessDesc = 'Progesteron mendominasi; kurangi kafein dan garam berlebih untuk mencegah perut kembung serta perubahan suasana hati.';
+      }
+
+      return {
+        hasDate: true, start, cycleLen, periodLen, cycleDay: modDay, phase,
+        wellnessTitle, wellnessDesc, nextPeriod, daysUntil, fertileStart, fertileEnd, ovulation
+      };
+    }
+
+    function saveQuickDate(inputId) {
+      const val = document.getElementById(inputId).value;
+      if (!val) {
+        showToast('Pilih tanggal terlebih dahulu.');
+        return;
+      }
+      state.hphtDate = val;
+      state.previewWeek = null;
+      saveAppState();
+      renderAll();
+      showToast('Tanggal berhasil disimpan!');
+    }
+
+    /* =====================================================================
+       5. PREGNANCY MODE: CONTRACTIONS, KICKS, 3D VIEWER & AGENDA
+       ===================================================================== */
+    function quickContractionAction() {
+      if (state.activeContractionStart === null) {
+        toggleContractionTimer();
+        navigateView('preg-contraction');
+      } else {
+        toggleContractionTimer();
+      }
+    }
+
+    function toggleContractionTimer() {
+      const now = Date.now();
+      if (state.activeContractionStart === null) {
+        state.activeContractionStart = now;
+        startContractionClock();
+        showToast('Timer kontraksi dimulai...');
+      } else {
+        const startTime = state.activeContractionStart;
+        const durationSec = Math.max(1, Math.round((now - startTime) / 1000));
+        const prev = state.contractions[0];
+        const intervalSec = prev ? Math.max(1, Math.round((startTime - prev.startTime) / 1000)) : null;
+
+        state.contractions.unshift({ id: now, startTime, endTime: now, durationSec, intervalSec });
+        state.activeContractionStart = null;
+        stopContractionClock();
+        showToast(`Kontraksi tersimpan (${fmtDuration(durationSec)}).`);
+      }
+      saveAppState();
+      renderAll();
+    }
+
+    function startContractionClock() {
+      if (contractionInterval) clearInterval(contractionInterval);
+      const tick = () => {
+        if (state.activeContractionStart === null) return;
+        const el = document.getElementById('cont-stopwatch-display');
+        if (el) el.textContent = fmtMMSS((Date.now() - state.activeContractionStart) / 1000);
+      };
+      tick();
+      contractionInterval = setInterval(tick, 500);
+    }
+
+    function stopContractionClock() {
+      if (contractionInterval) clearInterval(contractionInterval);
+      contractionInterval = null;
+      const el = document.getElementById('cont-stopwatch-display');
+      if (el) el.textContent = '00:00';
+    }
+
+    function deleteContraction(id) {
+      state.contractions = state.contractions.filter(c => c.id !== id);
+      saveAppState();
+      renderAll();
+    }
+
+    function confirmClearContractions() {
+      if (!state.contractions.length) return;
+      openDialog('Hapus Riwayat Kontraksi?', 'Seluruh catatan durasi dan jarak kontraksi akan dihapus permanen.', () => {
+        state.contractions = [];
+        saveAppState();
+        renderAll();
+        showToast('Riwayat kontraksi dibersihkan.');
+      });
+    }
+
+    function recordKick(fromHome = false) {
+      const now = Date.now();
+      if (!state.activeKickSession) {
+        state.activeKickSession = { startTime: now, count: 0, taps: [] };
+        startKickClock();
+      }
+      state.activeKickSession.count += 1;
+      state.activeKickSession.taps.push(now);
+      const count = state.activeKickSession.count;
+
+      saveAppState();
+      renderAll();
+
+      if (count >= 10) {
+        completeKickSession(true);
+      } else if (fromHome) {
+        showToast(`Gerakan bayi ke-${count} tercatat (${count}/10).`);
+      }
+    }
+
+    function startKickClock() {
+      if (kickInterval) clearInterval(kickInterval);
+      const tick = () => {
+        if (!state.activeKickSession) return;
+        const el = document.getElementById('kick-timer-clock');
+        if (el) el.textContent = fmtMMSS((Date.now() - state.activeKickSession.startTime) / 1000);
+      };
+      tick();
+      kickInterval = setInterval(tick, 500);
+    }
+
+    function stopKickClock() {
+      if (kickInterval) clearInterval(kickInterval);
+      kickInterval = null;
+      const el = document.getElementById('kick-timer-clock');
+      if (el) el.textContent = '00:00';
+    }
+
+    function getDaySlot(d) {
+      const h = d.getHours();
+      if (h >= 6 && h < 12) return 'Pagi';
+      if (h >= 12 && h < 17) return 'Siang';
+      if (h >= 17 && h < 21) return 'Sore';
+      return 'Malam';
+    }
+
+    function completeKickSession(auto = false) {
+      if (!state.activeKickSession || state.activeKickSession.count === 0) {
+        showToast('Belum ada gerakan bayi tercatat pada sesi ini.');
+        return;
+      }
+      const sess = state.activeKickSession;
+      const endTime = sess.taps[sess.taps.length - 1] || Date.now();
+      const durationSec = Math.max(10, Math.round((endTime - sess.startTime) / 1000));
+      const pStats = getPregnancyStats();
+
+      state.kickSessions.unshift({
+        id: Date.now(),
+        startTime: sess.startTime,
+        endTime,
+        durationSec,
+        count: sess.count,
+        gestWeek: pStats.hasDate ? pStats.weeks : 32,
+        timeSlot: getDaySlot(new Date(sess.startTime))
+      });
+
+      state.activeKickSession = null;
+      stopKickClock();
+      saveAppState();
+      renderAll();
+      showToast(auto
+        ? `10 gerakan tercapai dalam ${fmtDuration(durationSec)}! Tersimpan ke statistik.`
+        : 'Sesi gerakan janin disimpan.');
+    }
+
+    function cancelKickSession() {
+      state.activeKickSession = null;
+      stopKickClock();
+      saveAppState();
+      renderAll();
+      showToast('Sesi penghitung gerakan direset.');
+    }
+
+    function deleteKickSession(id) {
+      state.kickSessions = state.kickSessions.filter(s => s.id !== id);
+      saveAppState();
+      renderAll();
+    }
+
+    function confirmClearKicks() {
+      if (!state.kickSessions.length) return;
+      openDialog('Hapus Statistik Gerakan Bayi?', 'Semua riwayat sesi dan grafik tren gerakan akan dihapus.', () => {
+        state.kickSessions = [];
+        saveAppState();
+        renderAll();
+        showToast('Riwayat gerakan bayi dikosongkan.');
+      });
+    }
+
+    function onSlideBabyWeek(val) {
+      state.previewWeek = Number(val);
+      renderPregnancyViews();
+    }
+
+    function resetViewerWeek() {
+      state.previewWeek = null;
+      renderPregnancyViews();
+    }
+
+    function addUsgSchedule() {
+      const date = document.getElementById('usg-date-in').value;
+      const title = document.getElementById('usg-title-in').value.trim();
+      const note = document.getElementById('usg-note-in').value.trim();
+      if (!date || !title) {
+        showToast('Isi tanggal dan judul kontrol terlebih dahulu.');
+        return;
+      }
+      state.usgSchedules.push({ id: Date.now(), date, title, note });
+      state.usgSchedules.sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('usg-title-in').value = '';
+      document.getElementById('usg-note-in').value = '';
+      saveAppState();
+      renderAll();
+      showToast('Jadwal kontrol USG ditambahkan.');
+    }
+
+    function deleteUsgSchedule(id) {
+      state.usgSchedules = state.usgSchedules.filter(u => u.id !== id);
+      saveAppState();
+      renderAll();
+    }
+
+    function toggleBagItem(id) {
+      const item = state.hospitalBag.find(b => b.id === id);
+      if (item) item.done = !item.done;
+      saveAppState();
+      renderAll();
+    }
+
+    function addBagItem() {
+      const inp = document.getElementById('bag-item-in');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.hospitalBag.push({ id: Date.now(), text, done: false });
+      inp.value = '';
+      saveAppState();
+      renderAll();
+      showToast('Perlengkapan tas bersalin ditambahkan.');
+    }
+
+    function deleteBagItem(id) {
+      state.hospitalBag = state.hospitalBag.filter(b => b.id !== id);
+      saveAppState();
+      renderAll();
+    }
+
+    function renderPregnancyViews() {
+      const pStats = getPregnancyStats();
+      document.getElementById('preg-setup-banner').classList.toggle('hidden', pStats.hasDate);
+
+      // Quick Widgets
+      const cRunning = state.activeContractionStart !== null;
+      document.getElementById('home-contraction-btn-txt').textContent = cRunning ? 'Hentikan Kontraksi' : 'Mulai Kontraksi';
+      document.getElementById('home-contraction-tag').textContent = cRunning ? 'Kontraksi Sedang Berjalan!' : 'Persalinan & Aturan 5-1-1';
+
+      const kCnt = state.activeKickSession ? state.activeKickSession.count : 0;
+      document.getElementById('home-kick-badge').textContent = `${kCnt} / 10`;
+      document.getElementById('home-kick-btn-txt').textContent = kCnt > 0 ? `+1 Gerakan (${kCnt}/10)` : '+1 Gerakan Bayi';
+
+      const isTM3 = pStats.hasDate && pStats.weeks >= 28;
+      document.getElementById('home-tm3-pill').classList.toggle('hidden', !isTM3);
+      document.getElementById('home-kick-hero').classList.toggle('tm3-glow', isTM3);
+
+      // Gestational Age & Countdown
+      document.getElementById('preg-trimester-pill').textContent = `Trimester ${pStats.trimester}`;
+      document.getElementById('preg-hpht-text').textContent = pStats.hasDate ? `HPHT: ${formatIndoDate(pStats.hpht, true)}` : 'HPHT belum diatur';
+      document.getElementById('preg-age-display').textContent = pStats.hasDate ? `${pStats.weeks} Minggu ${pStats.days} Hari` : 'Belum Diatur';
+      document.getElementById('preg-pct-text').textContent = `${pStats.pct}%`;
+      document.getElementById('preg-progress-bar').style.width = `${pStats.pct}%`;
+      document.getElementById('preg-edd-text').textContent = pStats.edd ? formatIndoDate(pStats.edd, true) : '—';
+      document.getElementById('preg-countdown-text').textContent = pStats.remainingDays !== null
+        ? (pStats.remainingDays > 0 ? `${pStats.remainingDays} Hari Lagi` : 'Hari H Tiba!')
+        : '—';
+
+      const doneBag = state.hospitalBag.filter(b => b.done).length;
+      const bagPct = state.hospitalBag.length ? Math.round((doneBag / state.hospitalBag.length) * 100) : 0;
+      document.getElementById('preg-agenda-mini').textContent = `${state.usgSchedules.length} jadwal USG • ${bagPct}% tas bersalin`;
+
+      // 3D Baby Stage
+      const actualWk = pStats.hasDate ? Math.min(40, Math.max(4, pStats.weeks)) : 12;
+      const viewWk = state.previewWeek !== null ? state.previewWeek : actualWk;
+      const info = FETAL_DATA[viewWk] || FETAL_DATA[12];
+      document.getElementById('viewer-week-heading').textContent = `Minggu ke-${viewWk}`;
+      document.getElementById('baby-week-slider').value = viewWk;
+      document.getElementById('baby-3d-canvas').innerHTML = render3DBabySVG(viewWk);
+      document.getElementById('baby-fruit-pill').textContent = `Seukuran ${info.fruit}`;
+      document.getElementById('baby-size-text').textContent = `Panjang ~${info.len} • Berat ~${info.wt}`;
+      document.getElementById('baby-dev-desc').textContent = info.desc;
+      document.getElementById('btn-back-current-week').classList.toggle('hidden', state.previewWeek === null || viewWk === actualWk);
+
+      // Kicks View
+      document.getElementById('kick-counter-big').textContent = `${kCnt} / 10`;
+      document.getElementById('kick-status-pill').textContent = kCnt > 0 ? `Berjalan (${kCnt}/10)` : 'Siap Menghitung';
+      document.getElementById('kick-gest-badge').textContent = pStats.hasDate
+        ? `Usia Kehamilan: Minggu ke-${pStats.weeks} (Trimester ${pStats.trimester})`
+        : 'Pemantauan Trimester 3 (Minggu 28–40)';
+
+      const fullKicks = state.kickSessions.filter(s => s.count >= 10);
+      if (fullKicks.length > 0) {
+        const mins = fullKicks.map(s => Math.max(1, Math.round(s.durationSec / 60)));
+        document.getElementById('stat-kick-avg').textContent = `${Math.round(mins.reduce((a, b) => a + b, 0) / mins.length)} mnt`;
+        document.getElementById('stat-kick-fast').textContent = `${Math.min(...mins)} mnt`;
+      } else {
+        document.getElementById('stat-kick-avg').textContent = '—';
+        document.getElementById('stat-kick-fast').textContent = '—';
+      }
+
+      const slots = { Pagi: 0, Siang: 0, Sore: 0, Malam: 0 };
+      state.kickSessions.forEach(s => { if (slots[s.timeSlot] !== undefined) slots[s.timeSlot]++; });
+      if (state.kickSessions.length > 0) {
+        const topSlot = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
+        document.getElementById('stat-kick-peak').textContent = topSlot[1] > 0 ? topSlot[0] : '—';
+      } else {
+        document.getElementById('stat-kick-peak').textContent = '—';
+      }
+
+      const chartEl = document.getElementById('kick-chart-area');
+      const last7 = state.kickSessions.slice(0, 7).reverse();
+      if (!last7.length) {
+        chartEl.innerHTML = `<span style="font-size: 0.75rem; color: var(--text-muted); padding: 24px 0;">Belum ada sesi tersimpan. Grafik muncul otomatis setelah sesi selesai.</span>`;
+      } else {
+        const maxRef = Math.max(60, ...last7.map(s => Math.ceil(s.durationSec / 60)));
+        chartEl.innerHTML = `
+          <div style="display: flex; align-items: flex-end; justify-content: space-around; width: 100%; height: 112px; gap: 8px; padding-top: 14px;">
+            ${last7.map(s => {
+              const m = Math.max(1, Math.round(s.durationSec / 60));
+              const hPct = Math.min(100, Math.max(14, Math.round((m / maxRef) * 100)));
+              const d = new Date(s.startTime);
+              const col = m <= 45 ? 'var(--sage-primary)' : (m <= 120 ? 'var(--rose-primary)' : 'var(--amber-primary)');
+              return `
+                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px;">
+                  <span class="tabular-nums" style="font-size: 0.66rem; font-weight: 800;">${m}m</span>
+                  <div style="width: 100%; max-width: 28px; height: ${hPct}%; background: ${col}; border-radius: 7px 7px 3px 3px;"></div>
+                  <span style="font-size: 0.64rem; color: var(--text-muted);">${d.getDate()}/${d.getMonth() + 1}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const totalK = Math.max(1, state.kickSessions.length);
+      document.getElementById('kick-slots-grid').innerHTML = ['Pagi', 'Siang', 'Sore', 'Malam'].map(name => {
+        const c = slots[name];
+        const pct = state.kickSessions.length ? Math.round((c / totalK) * 100) : 0;
+        return `
+          <div class="card-soft" style="padding: 9px; text-align: center;">
+            <div style="font-weight: 800; font-size: 0.76rem;">${name}</div>
+            <div class="tabular-nums" style="font-size: 0.92rem; font-weight: 800; color: var(--sage-primary); margin-top: 2px;">${pct}%</div>
+            <div style="font-size: 0.64rem; color: var(--text-muted);">${c} sesi</div>
+          </div>
+        `;
+      }).join('');
+
+      const kickHist = document.getElementById('kick-history-container');
+      kickHist.innerHTML = !state.kickSessions.length
+        ? `<div style="text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-muted);">Belum ada riwayat sesi gerakan janin.</div>`
+        : state.kickSessions.map(s => {
+            const d = new Date(s.startTime);
+            const ok = s.count >= 10 && Math.round(s.durationSec / 60) <= 120;
+            return `
+              <div class="list-item">
+                <div>
+                  <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <strong style="font-size: 0.84rem;">${formatIndoDate(d, true)} • ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</strong>
+                    <span class="badge ${ok ? 'sage' : 'amber'}">${ok ? 'Normal (<2 jam)' : 'Pantau Lanjut'}</span>
+                  </div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                    Minggu ke-${s.gestWeek} • <strong>${s.count} gerakan</strong> dalam <strong>${fmtDuration(s.durationSec)}</strong> (${s.timeSlot})
+                  </div>
+                </div>
+                <button onclick="deleteKickSession(${s.id})" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+              </div>
+            `;
+          }).join('');
+
+      // Contractions View
+      document.getElementById('cont-circle-btn').classList.toggle('active-timer', cRunning);
+      document.getElementById('cont-circle-label').textContent = cRunning ? 'Hentikan Kontraksi' : 'Mulai Kontraksi';
+      document.getElementById('cont-status-pill').textContent = cRunning ? 'Sedang Kontraksi...' : 'Siap Mencatat';
+
+      const oneHourAgo = Date.now() - 3600000;
+      const recent1h = state.contractions.filter(c => c.startTime >= oneHourAgo);
+      document.getElementById('stat-cont-1h').textContent = `${recent1h.length}x`;
+      document.getElementById('cont-last-gap').textContent = state.contractions.length
+        ? `Terakhir: ${Math.floor((Date.now() - state.contractions[0].startTime) / 60000)} mnt lalu`
+        : 'Jeda terakhir: —';
+
+      const sampleC = recent1h.length >= 2 ? recent1h : state.contractions.slice(0, 5);
+      if (sampleC.length > 0) {
+        const avgD = sampleC.reduce((s, c) => s + c.durationSec, 0) / sampleC.length;
+        document.getElementById('stat-cont-dur').textContent = fmtDuration(avgD);
+        const withI = sampleC.filter(c => c.intervalSec !== null);
+        if (withI.length > 0) {
+          const avgI = withI.reduce((s, c) => s + c.intervalSec, 0) / withI.length;
+          document.getElementById('stat-cont-int').textContent = fmtDuration(avgI);
+
+          const span = recent1h.length >= 2 ? (recent1h[0].startTime - recent1h[recent1h.length - 1].startTime) / 1000 : 0;
+          const alertBox = document.getElementById('rule-511-alert');
+          const alertDesc = document.getElementById('rule-511-desc');
+          if (recent1h.length >= 3 && avgI <= 330 && avgD >= 45 && span >= 2700) {
+            alertBox.classList.add('danger');
+            alertDesc.innerHTML = '<strong>POLA 5-1-1 TERDETEKSI!</strong> Kontraksi teratur ±5 menit sekali dengan durasi ±1 menit selama hampir 1 jam. Segera menuju klinik/RS bersalin!';
+          } else {
+            alertBox.classList.remove('danger');
+            alertDesc.innerHTML = 'Segera ke klinik/RS bersalin jika kontraksi datang setiap <strong>5 menit</strong> (atau kurang), berlangsung minimal <strong>1 menit</strong> (60 detik), dan pola ini bertahan selama <strong>1 jam</strong>.';
+          }
+        } else {
+          document.getElementById('stat-cont-int').textContent = '—';
+        }
+      } else {
+        document.getElementById('stat-cont-dur').textContent = '—';
+        document.getElementById('stat-cont-int').textContent = '—';
+      }
+
+      const contList = document.getElementById('cont-history-list');
+      contList.innerHTML = !state.contractions.length
+        ? `<div style="text-align: center; padding: 24px 12px; font-size: 0.78rem; color: var(--text-muted);">Belum ada kontraksi tercatat.</div>`
+        : state.contractions.map((c, i) => {
+            const tStr = new Date(c.startTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            return `
+              <div class="list-item">
+                <div>
+                  <div style="font-weight: 800; font-size: 0.85rem;">#${state.contractions.length - i} • Pukul ${tStr}</div>
+                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                    Durasi: <strong style="color: var(--rose-primary);">${fmtDuration(c.durationSec)}</strong> • ${c.intervalSec ? `Jarak: ${fmtDuration(c.intervalSec)}` : 'Kontraksi pertama'}
+                  </div>
+                </div>
+                <button onclick="deleteContraction(${c.id})" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+              </div>
+            `;
+          }).join('');
+
+      // Agenda & Bag View
+      const usgEl = document.getElementById('usg-list-container');
+      usgEl.innerHTML = !state.usgSchedules.length
+        ? `<div style="text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-muted);">Belum ada jadwal kontrol USG.</div>`
+        : state.usgSchedules.map(u => `
+            <div class="list-item">
+              <div>
+                <span class="badge">${formatIndoDate(parseISO(u.date), true)}</span>
+                <div style="font-weight: 800; font-size: 0.88rem; margin-top: 4px;">${u.title}</div>
+                ${u.note ? `<div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">${u.note}</div>` : ''}
+              </div>
+              <button onclick="deleteUsgSchedule(${u.id})" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+            </div>
+          `).join('');
+
+      document.getElementById('bag-pct-pill').textContent = `${doneBag} / ${state.hospitalBag.length}`;
+      document.getElementById('bag-bar-fill').style.width = `${bagPct}%`;
+      document.getElementById('bag-list-container').innerHTML = state.hospitalBag.map(b => `
+        <div class="list-item" style="padding: 10px 12px;">
+          <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; flex: 1;">
+            <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleBagItem(${b.id})" style="width: 18px; height: 18px; accent-color: var(--sage-primary);" />
+            <span style="font-size: 0.82rem; font-weight: 600; ${b.done ? 'text-decoration: line-through; opacity: 0.55;' : ''}">${b.text}</span>
+          </label>
+          <button onclick="deleteBagItem(${b.id})" style="color: var(--text-subtle); padding: 4px;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    /* =====================================================================
+       6. PERIOD MODE: CYCLE DASHBOARD, CALENDAR & INSIGHTS
+       ===================================================================== */
+    function logPeriodStartedToday() {
+      const todayISO = toISO(new Date());
+      state.hphtDate = todayISO;
+      selectedCalISO = todayISO;
+      const existing = state.periodLogs[todayISO] || { mood: '', symptoms: [], note: '' };
+      state.periodLogs[todayISO] = { ...existing, flow: 'Sedang' };
+      saveAppState();
+      renderAll();
+      showToast('Hari ini ditandai sebagai Hari ke-1 Menstruasi!');
+    }
+
+    function changeCalMonth(delta) {
+      calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + delta, 1);
+      renderPeriodViews();
+    }
+
+    function selectCalDay(iso) {
+      selectedCalISO = iso;
+      renderPeriodViews();
+    }
+
+    function setSelectedAsPeriodStart() {
+      state.hphtDate = selectedCalISO;
+      saveAppState();
+      renderAll();
+      showToast(`Tanggal ${formatIndoDate(parseISO(selectedCalISO), true)} diset sebagai Hari ke-1 Haid.`);
+    }
+
+    function pickChip(groupId, val) {
+      document.querySelectorAll(`#${groupId} .chip`).forEach(b => {
+        b.classList.toggle('selected', b.textContent === val);
+      });
+    }
+
+    function toggleChip(btn) {
+      btn.classList.toggle('selected');
+    }
+
+    function savePeriodDayEntry() {
+      const flowBtn = document.querySelector('#per-flow-chips .chip.selected');
+      const moodBtn = document.querySelector('#per-mood-chips .chip.selected');
+      const symptoms = Array.from(document.querySelectorAll('#per-sym-chips .chip.selected')).map(b => b.textContent);
+      const note = document.getElementById('per-note-in').value.trim();
+
+      state.periodLogs[selectedCalISO] = {
+        flow: flowBtn ? flowBtn.textContent : 'Tidak Ada',
+        mood: moodBtn ? moodBtn.textContent : '',
+        symptoms,
+        note
+      };
+      saveAppState();
+      renderPeriodViews();
+      showToast('Catatan harian siklus disimpan.');
+    }
+
+    function deletePeriodLog(iso) {
+      delete state.periodLogs[iso];
+      saveAppState();
+      renderPeriodViews();
+      showToast('Catatan tanggal tersebut dihapus.');
+    }
+
+    function renderPeriodViews() {
+      const per = getPeriodStats();
+      document.getElementById('period-setup-banner').classList.toggle('hidden', per.hasDate);
+
+      document.getElementById('per-cycle-day-val').textContent = per.hasDate ? `Hari ke-${per.cycleDay}` : 'Belum Diatur';
+      document.getElementById('per-phase-val').textContent = per.phase;
+      document.getElementById('per-next-date-val').textContent = per.nextPeriod ? formatIndoDate(per.nextPeriod, true) : '—';
+      document.getElementById('per-days-left-val').textContent = per.daysUntil !== null ? `${per.daysUntil} hari lagi` : 'Atur tanggal haid';
+      document.getElementById('per-fertile-win-val').textContent = (per.fertileStart && per.fertileEnd)
+        ? `${per.fertileStart.getDate()}/${per.fertileStart.getMonth() + 1} – ${per.fertileEnd.getDate()}/${per.fertileEnd.getMonth() + 1}`
+        : '—';
+      document.getElementById('per-ovulation-val').textContent = per.ovulation ? `Ovulasi: ${formatIndoDate(per.ovulation, true)}` : 'Ovulasi: —';
+
+      document.getElementById('period-hero-fertile-title').textContent = (per.fertileStart && per.fertileEnd)
+        ? `Subur: ${per.fertileStart.getDate()}/${per.fertileStart.getMonth() + 1} – ${per.fertileEnd.getDate()}/${per.fertileEnd.getMonth() + 1}`
+        : 'Prediksi Masa Subur';
+      document.getElementById('per-cycle-len-pill').textContent = `Siklus ${state.cycleLength || 28} Hari`;
+      if (per.hasDate) {
+        document.getElementById('per-wellness-title').textContent = per.wellnessTitle;
+        document.getElementById('per-wellness-desc').textContent = per.wellnessDesc;
+      }
+
+      // Calendar Grid
+      const yr = calCursor.getFullYear();
+      const mo = calCursor.getMonth();
+      const mTitle = calCursor.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-header-title').textContent = mTitle.charAt(0).toUpperCase() + mTitle.slice(1);
+
+      const firstDay = new Date(yr, mo, 1).getDay();
+      const totalDays = new Date(yr, mo + 1, 0).getDate();
+      const grid = document.getElementById('cal-days-container');
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell empty"></div>`;
+
+      for (let d = 1; d <= totalDays; d++) {
+        const cDate = new Date(yr, mo, d);
+        const iso = toISO(cDate);
+        const log = state.periodLogs[iso];
+        const cls = ['cal-cell'];
+        if (iso === selectedCalISO) cls.push('selected-day');
+
+        if (per.hasDate) {
+          const diff = Math.floor((cDate - per.start) / 86400000);
+          if (diff >= 0) {
+            const pos = diff % per.cycleLen;
+            if (pos < per.periodLen) cls.push('period-day');
+            const ovu = per.cycleLen - 14;
+            if (pos >= ovu - 5 && pos <= ovu + 1) cls.push('fertile-day');
+            if (pos === ovu) cls.push('ovulation-day');
+          }
+        }
+        if (log && log.flow && log.flow !== 'Tidak Ada') cls.push('period-day');
+
+        cells += `
+          <button type="button" onclick="selectCalDay('${iso}')" class="${cls.join(' ')}">
+            <span>${d}</span>
+            ${log ? `<span class="cal-dot"></span>` : ''}
+          </button>
+        `;
+      }
+      grid.innerHTML = cells;
+
+      // Load Selected Day Logger
+      document.getElementById('cal-selected-label').textContent = formatIndoDate(parseISO(selectedCalISO), true);
+      const entry = state.periodLogs[selectedCalISO] || { flow: 'Tidak Ada', mood: '', symptoms: [], note: '' };
+      document.querySelectorAll('#per-flow-chips .chip').forEach(b => b.classList.toggle('selected', b.textContent === entry.flow));
+      document.querySelectorAll('#per-mood-chips .chip').forEach(b => b.classList.toggle('selected', b.textContent === entry.mood));
+      document.querySelectorAll('#per-sym-chips .chip').forEach(b => b.classList.toggle('selected', (entry.symptoms || []).includes(b.textContent)));
+      document.getElementById('per-note-in').value = entry.note || '';
+
+      // Insights & Future Cycles
+      document.getElementById('ins-cycle-len').textContent = `${state.cycleLength || 28} Hari`;
+      document.getElementById('ins-period-len').textContent = `${state.periodLength || 5} Hari`;
+
+      const futureEl = document.getElementById('future-cycles-list');
+      if (!per.hasDate) {
+        futureEl.innerHTML = `<div style="font-size: 0.78rem; color: var(--text-muted); padding: 12px 0;">Atur tanggal haid terakhir untuk melihat proyeksi 3 siklus berikutnya.</div>`;
+      } else {
+        let fHtml = '';
+        for (let i = 0; i < 3; i++) {
+          const pStart = new Date(per.nextPeriod.getTime() + i * per.cycleLen * 86400000);
+          const pEnd = new Date(pStart.getTime() + (per.periodLen - 1) * 86400000);
+          const fStart = new Date(per.fertileStart.getTime() + (i + 1) * per.cycleLen * 86400000);
+          const fEnd = new Date(per.fertileEnd.getTime() + (i + 1) * per.cycleLen * 86400000);
+          fHtml += `
+            <div class="list-item">
+              <div>
+                <div style="font-weight: 800; font-size: 0.85rem;">Siklus Prediksi #${i + 1}</div>
+                <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+                  Perkiraan Haid: <strong style="color: var(--rose-primary);">${formatIndoDate(pStart, true)}</strong> – ${formatIndoDate(pEnd, true)}
+                </div>
+                <div style="font-size: 0.72rem; color: var(--sage-primary); margin-top: 2px;">
+                  Masa Subur: ${formatIndoDate(fStart, true)} – ${formatIndoDate(fEnd, true)}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        futureEl.innerHTML = fHtml;
+      }
+
+      const histEl = document.getElementById('period-logs-history');
+      const keys = Object.keys(state.periodLogs).sort().reverse();
+      histEl.innerHTML = !keys.length
+        ? `<div style="text-align: center; padding: 20px; font-size: 0.78rem; color: var(--text-muted);">Belum ada catatan harian siklus.</div>`
+        : keys.map(iso => {
+            const item = state.periodLogs[iso];
+            const tags = [
+              item.flow && item.flow !== 'Tidak Ada' ? `Aliran: ${item.flow}` : '',
+              item.mood ? `Mood: ${item.mood}` : '',
+              ...(item.symptoms || [])
+            ].filter(Boolean).join(' • ');
+            return `
+              <div class="list-item">
+                <div>
+                  <strong style="font-size: 0.84rem;">${formatIndoDate(parseISO(iso), true)}</strong>
+                  <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">${tags || 'Catatan tersimpan'}</div>
+                  ${item.note ? `<div style="font-size: 0.72rem; color: var(--text-subtle); margin-top: 2px;">"${item.note}"</div>` : ''}
+                </div>
+                <button onclick="deletePeriodLog('${iso}')" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+              </div>
+            `;
+          }).join('');
+    }
+
+    /* =====================================================================
+       7. SHARED SETTINGS, BACKUP JSON, THEME & CUSTOM DIALOGS
+       ===================================================================== */
+    function renderSettingsView() {
+      document.getElementById('set-name-in').value = state.userName || '';
+      document.getElementById('set-hpht-in').value = state.hphtDate || '';
+      document.getElementById('set-cycle-in').value = state.cycleLength || 28;
+      document.getElementById('set-plen-in').value = state.periodLength || 5;
+      document.getElementById('set-count-kicks').textContent = `${state.kickSessions.length} sesi`;
+      document.getElementById('set-count-cont').textContent = `${state.contractions.length} catatan`;
+      document.getElementById('set-count-period').textContent = `${Object.keys(state.periodLogs).length} hari`;
+    }
+
+    function saveSettingsForm() {
+      state.userName = document.getElementById('set-name-in').value.trim() || 'Bunda';
+      state.hphtDate = document.getElementById('set-hpht-in').value;
+      state.cycleLength = Math.min(45, Math.max(20, Number(document.getElementById('set-cycle-in').value) || 28));
+      state.periodLength = Math.min(10, Math.max(2, Number(document.getElementById('set-plen-in').value) || 5));
+      state.previewWeek = null;
+      saveAppState();
+      renderAll();
+      showToast('Pengaturan berhasil disimpan!');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BundaCare_Backup_${toISO(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File cadangan JSON diunduh.');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || typeof data !== 'object') throw new Error('Invalid');
+          state = { ...defaultCleanState(), ...data };
+          saveAppState();
+          renderAll();
+          showToast('Data berhasil dipulihkan dari file!');
+        } catch (err) {
+          showToast('File JSON tidak valid.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function confirmResetAll() {
+      openDialog('Hapus Semua Data?', 'Seluruh data kehamilan, siklus haid, kontraksi, dan gerakan bayi akan dihapus bersih.', () => {
+        stopContractionClock();
+        stopKickClock();
+        state = defaultCleanState();
+        saveAppState();
+        renderAll();
+        showToast('Semua data telah dikosongkan.');
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveAppState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('rail-theme-badge').textContent = isDark ? 'Gelap' : 'Terang';
+    }
+
+    function showToast(msg) {
+      const stack = document.getElementById('toast-stack');
+      const pill = document.createElement('div');
+      pill.className = 'toast-pill';
+      pill.textContent = msg;
+      stack.appendChild(pill);
+      setTimeout(() => {
+        pill.style.opacity = '0';
+        pill.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => pill.remove(), 260);
+      }, 2500);
+    }
+
+    let dialogConfirmFn = null;
+    function openDialog(title, message, onConfirm) {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+      dialogConfirmFn = onConfirm;
+      document.getElementById('dialog-modal').classList.add('open');
+    }
+
+    document.getElementById('dialog-cancel-btn').onclick = () => {
+      document.getElementById('dialog-modal').classList.remove('open');
+      dialogConfirmFn = null;
+    };
+
+    document.getElementById('dialog-ok-btn').onclick = () => {
+      document.getElementById('dialog-modal').classList.remove('open');
+      if (typeof dialogConfirmFn === 'function') dialogConfirmFn();
+      dialogConfirmFn = null;
+    };
+
+    function openResearchModal() {
+      document.getElementById('research-modal').classList.add('open');
+    }
+
+    function closeResearchModal() {
+      document.getElementById('research-modal').classList.remove('open');
+    }
+
+    /* =====================================================================
+       8. MASTER RENDER ORCHESTRATOR
+       ===================================================================== */
+    function renderAll() {
+      applyTheme();
+
+      const isPreg = state.mode === 'pregnancy';
+      const isSettings = state.activeView === 'shared-settings';
+
+      // Top Header & Mode Switcher Sync
+      document.getElementById('header-greeting').textContent = `Halo, ${state.userName || 'Bunda'}`;
+      document.getElementById('header-subline').textContent = isPreg
+        ? `Mode Kehamilan • ${formatIndoDate(new Date(), true)}`
+        : `Mode Siklus Haid • ${formatIndoDate(new Date(), true)}`;
+      document.getElementById('rail-mode-subtitle').textContent = isPreg ? 'Pendamping Kehamilan' : 'Pencatat Siklus Haid';
+
+      ['top-mode-preg', 'rail-mode-preg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', isPreg);
+      });
+      ['top-mode-period', 'rail-mode-period'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.toggle('active', !isPreg);
+        el.classList.toggle('period-theme', !isPreg);
+      });
+
+      // Render Dynamic Mode-Specific Navigation Bars
+      renderNavigationBars();
+
+      // Root Mode Visibility (100% Isolated!)
+      document.getElementById('mode-pregnancy-root').classList.toggle('hidden', !isPreg || isSettings);
+      document.getElementById('mode-period-root').classList.toggle('hidden', isPreg || isSettings);
+      document.getElementById('mode-settings-root').classList.toggle('hidden', !isSettings);
+
+      // Active Sub-View Visibility
+      document.querySelectorAll('.app-view').forEach(sec => sec.classList.add('hidden'));
+      if (!isSettings) {
+        const activeSec = document.getElementById(`view-${state.activeView}`);
+        if (activeSec) {
+          activeSec.classList.remove('hidden');
+        } else {
+          // Fallback if view doesn't belong to current mode
+          state.activeView = isPreg ? 'preg-home' : 'period-home';
+          document.getElementById(`view-${state.activeView}`).classList.remove('hidden');
+        }
+      }
+
+      // Render Mode Contents
+      if (isPreg) renderPregnancyViews();
+      else renderPeriodViews();
+
+      renderSettingsView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (state.activeContractionStart !== null) startContractionClock();
+      if (state.activeKickSession !== null) startKickClock();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
