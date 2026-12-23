@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android%207.0%2B-3F7260">
-  <img alt="Versi" src="https://img.shields.io/badge/versi-1.9.7-C24E66">
+  <img alt="Versi" src="https://img.shields.io/badge/versi-1.9.8-C24E66">
   <img alt="Ukuran APK" src="https://img.shields.io/badge/APK-%C2%B1%20190%20KB-E8930C">
   <img alt="Privasi" src="https://img.shields.io/badge/data-100%25%20lokal-5E9B7E">
   <img alt="Izin internet" src="https://img.shields.io/badge/izin%20internet-tidak%20ada-8A6D5A">
@@ -116,7 +116,7 @@ export BUNDACARE_KEYSTORE_PASSWORD='kata-sandi-keystore-anda'
 ./build.sh
 ```
 
-Hasilnya adalah `BundaCare-Arunika-v1.9.7.apk` di folder proyek. Keystore penandatanganan tidak disertakan di repositori ini; buat keystore Anda sendiri untuk build rilis.
+Hasilnya adalah `BundaCare-Arunika-v1.9.8.apk` di folder proyek. Keystore penandatanganan tidak disertakan di repositori ini; buat keystore Anda sendiri untuk build rilis.
 
 ## Catatan medis
 
